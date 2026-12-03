@@ -65,6 +65,7 @@ import { gitRemoteSections } from "@/topics/git/content/git-remote-article";
 import { gitPushSections } from "@/topics/git/content/git-push-article";
 import { gitForkSections } from "@/topics/git/content/git-fork-article";
 import { gitStashSections } from "@/topics/git/content/git-stash-article";
+import { aiForEveryoneArticles } from "@/topics/ai/content/ai-for-everyone";
 import { aiGenerativeAgenticSections } from "@/topics/ai/content/ai-generative-agentic-guide";
 import { electronIntroductionSections } from "@/topics/electron/content/electron-introduction-article";
 import { electronProcessModelSections } from "@/topics/electron/content/electron-process-model-article";
@@ -157,6 +158,7 @@ export type Article = {
   | { topic: "JavaScript"; category: Exclude<(typeof javascriptCategories)[number], "Mental Model"> | (typeof javascriptMentalModelCategories)[number] }
   | { topic: "React Native"; category: (typeof reactNativeCategories)[number] }
   | { topic: "Electron"; category: (typeof electronCategories)[number] }
+  | { topic: "AI for Everyone"; category?: never; moduleNumber: number; lectureUrl: string }
   | { topic: "Python"; category?: never; parentSlug?: string }
   | { topic: "Git" | "AI"; category?: never }
 );
@@ -1800,6 +1802,7 @@ export const articles: Article[] = [
     ],
   },
   ...pythonArticles,
+  ...aiForEveryoneArticles,
 ];
 
 export const courses = [
@@ -1844,6 +1847,13 @@ export const courses = [
     description: "",
     index: "06",
     className: "yellow",
+  },
+  {
+    name: "AI for Everyone",
+    href: "/courses/ai-for-everyone",
+    description: "Study Andrew Ng’s course on machine learning, AI projects, and their effects on society.",
+    index: "07",
+    className: "blue",
   },
 ];
 

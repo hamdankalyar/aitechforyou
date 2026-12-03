@@ -23,6 +23,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/courses/javascript", 0.9, "weekly"),
     page("/courses/react-native", 0.9, "weekly"),
     page("/courses/electron", 0.9, "weekly"),
+    page("/courses/ai-for-everyone", 0.9, "weekly"),
     page("/courses/python", 0.9, "weekly"),
     page("/about", 0.4),
     ...publishedGitLessons.map(lesson => page(lesson.href, 0.7)),

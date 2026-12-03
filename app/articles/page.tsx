@@ -17,6 +17,7 @@ export default async function ArticlesPage({ searchParams }: { searchParams: Pro
   if (selectedTopic === "javascript") redirect("/courses/javascript");
   if (selectedTopic === "react native") redirect("/courses/react-native");
   if (selectedTopic === "electron") redirect("/courses/electron");
+  if (selectedTopic === "ai for everyone") redirect("/courses/ai-for-everyone");
   if (selectedTopic === "python") redirect("/courses/python");
   const visibleArticles = selectedTopic ? articles.filter((article) => article.topic.toLowerCase() === selectedTopic) : articles;
 
@@ -29,7 +30,7 @@ export default async function ArticlesPage({ searchParams }: { searchParams: Pro
       </div>
       <div className="filter-row" aria-label="Article filter">
         <Link className={!selectedTopic ? "active" : ""} aria-current={!selectedTopic ? "page" : undefined} href="/articles" scroll={false}>All</Link>
-        {courses.map(({ name, href }) => <Link className={selectedTopic === name.toLowerCase() ? "active" : ""} aria-current={selectedTopic === name.toLowerCase() ? "page" : undefined} href={name === "JavaScript" || name === "React Native" || name === "Electron" || name === "Python" ? href : `/articles?topic=${name}`} key={name} scroll={false}>{name === "JavaScript" ? "JS" : name}</Link>)}
+        {courses.map(({ name, href }) => <Link className={selectedTopic === name.toLowerCase() ? "active" : ""} aria-current={selectedTopic === name.toLowerCase() ? "page" : undefined} href={href.startsWith("/courses/") ? href : `/articles?topic=${name}`} key={name} scroll={false}>{name === "JavaScript" ? "JS" : name}</Link>)}
       </div>
       <div className="articles-grid archive-grid">
         {visibleArticles.map((article) => <ArticleCard article={article} key={article.slug} />)}
