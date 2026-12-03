@@ -41,7 +41,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   const python = article.topic === "Python";
   const parentArticle = python && article.parentSlug ? getArticle(article.parentSlug) : undefined;
   const heroCard = series && typeof series.illustration === "object" ? series.illustration : undefined;
-  const showSectionNumbers = learning && article.topic !== "AI";
+  const showSectionNumbers = learning && article.topic !== "AI" && !article.series?.hideSectionNumbers;
   const topicSlug = article.topic.toLowerCase().replaceAll(" ", "-");
   const runnableCode = article.topic === "JavaScript";
   const categorizedCourse = article.topic === "JavaScript" || article.topic === "React Native" || article.topic === "Electron";

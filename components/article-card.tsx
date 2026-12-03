@@ -1,12 +1,11 @@
 import Link from "next/link";
 import type { Article } from "@/lib/articles";
-import { isoDate } from "@/lib/seo";
 import { ArrowUpRight } from "./icons";
 
-export function ArticleCard({ article, headingLevel = 3 }: { article: Article; headingLevel?: 3 | 4 }) {
+export function ArticleCard({ article, id, headingLevel = 3 }: { article: Article; id?: string; headingLevel?: 3 | 4 }) {
   const Heading = headingLevel === 4 ? "h4" : "h3";
   return (
-    <article className={`article-card ${article.accent}`}>
+    <article id={id} className={`article-card ${article.accent}`}>
       <div className="card-topline">
         <span>{article.topic}</span>
       </div>
@@ -16,7 +15,7 @@ export function ArticleCard({ article, headingLevel = 3 }: { article: Article; h
         <span className="art-line" />
       </div>
       <div className="card-copy">
-        <p><time dateTime={isoDate(article.date)}>{article.date}</time>{article.readTime && <> · {article.readTime}</>}</p>
+        {article.readTime && <p>{article.readTime}</p>}
         <Heading><Link href={`/articles/${article.slug}`}>{article.title}</Link></Heading>
         {article.excerpt && <p>{article.excerpt}</p>}
       </div>

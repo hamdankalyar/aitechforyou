@@ -627,7 +627,22 @@ export const pythonBasicsArticles: Article[] = [
               ]
             }
           }
-        ]
+        ],
+        "blocks": [{
+          "type": "flashcards",
+          "title": "Python dictionaries",
+          "cards": [
+            { "question": "What is a dictionary?", "answer": "A key-value mapping (like a JavaScript object or Map)." },
+            { "question": "How do you create an empty dictionary?", "answer": "{} or dict()" },
+            { "question": "What is the time complexity of looking up a dictionary key?", "answer": "O(1) on average, but O(n) in the worst case." },
+            { "question": "Does a dictionary preserve order?", "answer": "Yes, insertion order is guaranteed in Python 3.7 and later." },
+            { "question": "Is a dictionary mutable?", "answer": "Yes, you can add, remove, or update entries." },
+            { "question": "Can a dictionary be sorted in place?", "answer": "No, sorted(my_dict) returns a new list of sorted keys." },
+            { "question": "What can be used as a dictionary key?", "answer": "Hashable values, such as numbers, strings, or tuples of hashable items." },
+            { "question": "What does hashable mean?", "answer": "A value that supports a consistent hash number for quick lookup (the number is not necessarily unique)." },
+            { "question": "What happens when you assign a value to an existing key?", "answer": "The new value replaces the previous value for that key." }
+          ]
+        }]
       }
     ]
   },
@@ -662,7 +677,16 @@ export const pythonBasicsArticles: Article[] = [
             "text": "For example, we’ll use a **list comprehension** to create a list of tuples, then turn the tuples into dict keys and values:",
             "code": ">>> my_list = [(f\"player-{num}\", num * 2) for num in range(0, 5)]\n>>> print(my_list)\n[('player-0', 0), ('player-1', 2), ('player-2', 4), ('player-3', 6), ('player-4', 8)]\n>>> scores = {key:value for (key, value) in my_list}\n>>> print(scores)\n{'player-0': 0, 'player-1': 2, 'player-2': 4, 'player-3': 6, 'player-4': 8}"
           }
-        ]
+        ],
+        "blocks": [{
+          "type": "flashcards",
+          "title": "Dictionary comprehensions",
+          "cards": [
+            { "question": "What is a dictionary comprehension?", "answer": "A concise way to build a dictionary by generating key-value pairs from a collection." },
+            { "question": "What is the syntax of a dictionary comprehension?", "answer": "{key_expression: value_expression for item in collection}" },
+            { "question": "What is one example of a dictionary comprehension?", "answer": "Maps each number to its square.", "code": "{num: num * num for num in range(3)}\n# {0: 0, 1: 1, 2: 4}" }
+          ]
+        }]
       }
     ]
   },
@@ -799,7 +823,21 @@ export const pythonBasicsArticles: Article[] = [
             "text": "When you’re first starting out, the only place you’ll want to use the is keyword is to explicitly compare a value to the built-in types of **None**, True, or False.",
             "code": ">>> a = True\n>>> a is True\nTrue\n\n>>> b = False\n>>> b is False\nTrue\n>>> b is not True   # Opposite of is b True. aka is b False?\nTrue\n\n>>> c = None\n>>> c is None\nTrue\n>>> c is not None\nFalse"
           }
-        ]
+        ],
+        "blocks": [{
+          "type": "flashcards",
+          "title": "Equality vs identity",
+          "cards": [
+            { "question": "What does == check?", "answer": "Whether two values are equal." },
+            { "question": "What does != check?", "answer": "Whether two values are unequal." },
+            { "question": "What does is check?", "answer": "Whether both sides refer to the same object." },
+            { "question": "What does is not check?", "answer": "Whether both sides refer to different objects." },
+            { "question": "Can two lists be equal without being the same object?", "answer": "Yes, separate lists can contain the same values.", "code": "a = [1, 2]\nb = [1, 2]\na == b  # True\na is b  # False" },
+            { "question": "After b = a, what does a is b return?", "answer": "True, both names refer to the same object." },
+            { "question": "How should you check whether a value is None?", "answer": "value is None" },
+            { "question": "Should you use is to compare number or string values?", "answer": "No, use == to compare their values." }
+          ]
+        }]
       }
     ]
   },

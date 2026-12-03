@@ -2,7 +2,7 @@
 
 Read this before writing or editing any JavaScript article. Each article teaches one thing.
 
-The course lives at `/courses/javascript`, with separate sections for Basic, Advanced, Functions, Mental Model, Interviews, Performance, and OOP. Mental Model contains Principles of JavaScript, Callbacks and higher order functions, and Closure. Set each JavaScript article's `category` in `lib/articles.ts` to its section or Mental Model subgroup. The first five articles are Basic; Symbol is Advanced. Keep the reading order in `series.order`, but do not show numbers in article titles or cards. Sections without published articles show an empty state.
+The course lives at `/courses/javascript`, with separate sections for Basic, Advanced, Functions, The Hard Parts of JavaScript, Interviews, Performance, and OOP. The Hard Parts of JavaScript contains Principles of JavaScript, Callbacks and higher order functions, Closure, Type Coercion & Metaprogramming, Asynchronous JavaScript & the Event Loop, and Classes & Prototypes (OOP). Set each JavaScript article's `category` in `lib/articles.ts` to its section or Mental Model subgroup. The first five articles are Basic; Symbol is Advanced. Keep the reading order in `series.order`, but do not show numbers in article titles or cards. Sections without published articles show an empty state.
 
 ## The course
 
@@ -24,6 +24,9 @@ The course lives at `/courses/javascript`, with separate sections for Basic, Adv
 | `javascript-principles` | Line-by-line execution, function contexts, local memory, and returned values |
 | `javascript-generalizing-functions` | DRY, reusable parameters, arguments, and choosing behavior with callbacks |
 | `javascript-closure` | Returned functions, nested and returned add1 blackboard walkthroughs, scope lookup, and captured state |
+| `javascript-type-coercion-metaprogramming` | Form input, operator conversions, memory, dates, primitive conversion, and symbol hooks |
+| `javascript-asynchronous-event-loop` | Browser APIs, timer tasks, fetch, promise handlers, and microtask order |
+| `javascript-classes-prototypes` | Object factories, prototype lookup, constructors, classes, and public and private fields |
 | `javascript-arrow-functions` | Fat arrow syntax, implicit return, parentheses rules, and block bodies |
 | `javascript-scope` | Global and function scope, nesting, reading outward, and changing outer variables |
 | `javascript-events` | Event listeners, handler functions, the event object, and common event names |

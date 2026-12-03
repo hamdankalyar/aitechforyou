@@ -47,7 +47,7 @@ for (const [index, article] of articles.entries()) {
         rendered.push(block.text);
         break;
       case "flashcards":
-        assert.ok(["python-basic-setup", "python-libraries", "python-list", "python-list-comprehensions", "python-tuples", "python-sets"].includes(article.slug), "Only the updated Python lessons add flashcards");
+        assert.ok(["python-basic-setup", "python-libraries", "python-list", "python-list-comprehensions", "python-tuples", "python-sets", "python-dictionaries", "python-dictionary-comprehensions", "python-equality-vs-identity", "python-main-method"].includes(article.slug), "Only the updated Python lessons add flashcards");
         if (article.slug === "python-basic-setup") {
           assert.deepEqual(block.cards.map(card => card.question), ["What is a virtual environment?", "Why use a virtual environment?"], "Setup deck contains only the definition and benefits cards");
         } else if (article.slug === "python-libraries") {
@@ -63,7 +63,18 @@ for (const [index, article] of articles.entries()) {
         } else if (article.slug === "python-sets") {
           assert.deepEqual(block.cards.map(card => card.question), ["What is a set?", "How do you create an empty set?", "What is the time complexity of checking set membership?", "Does a set preserve insertion order?", "Is a set mutable?", "Can a set be sorted in place?", "What kind of items can a set contain?", "What does set union do?", "What does set intersection do?", "What does set difference do?"], "Set deck covers core properties and set operations");
           assert.equal(block.cards[1].answer, "set() ({} creates an empty dictionary).", "Empty sets are distinct from dictionaries");
-        } else {
+        } else if (article.slug === "python-dictionaries") {
+          assert.deepEqual(block.cards.map(card => card.question), ["What is a dictionary?", "How do you create an empty dictionary?", "What is the time complexity of looking up a dictionary key?", "Does a dictionary preserve order?", "Is a dictionary mutable?", "Can a dictionary be sorted in place?", "What can be used as a dictionary key?", "What does hashable mean?", "What happens when you assign a value to an existing key?"], "Dictionary deck covers core properties and key behavior");
+          assert.equal(block.cards[1].answer, "{} or dict()", "Dictionary creation stays concise");
+        } else if (article.slug === "python-dictionary-comprehensions") {
+          assert.deepEqual(block.cards.map(card => card.question), ["What is a dictionary comprehension?", "What is the syntax of a dictionary comprehension?", "What is one example of a dictionary comprehension?"], "Dictionary comprehension deck covers definition, syntax, and one example");
+          assert.equal(block.cards[1].answer, "{key_expression: value_expression for item in collection}", "Dictionary comprehension syntax includes both key and value");
+          assert.equal(block.cards[2].code, "{num: num * num for num in range(3)}\n# {0: 0, 1: 1, 2: 4}", "Example maps numbers to squares");
+        } else if (article.slug === "python-equality-vs-identity") {
+          assert.deepEqual(block.cards.map(card => card.question), ["What does == check?", "What does != check?", "What does is check?", "What does is not check?", "Can two lists be equal without being the same object?", "After b = a, what does a is b return?", "How should you check whether a value is None?", "Should you use is to compare number or string values?"], "Equality deck covers value comparisons, identity, and None");
+          assert.equal(block.cards[4].code, "a = [1, 2]\nb = [1, 2]\na == b  # True\na is b  # False", "Example distinguishes equality from identity");
+          assert.equal(block.cards[6].answer, "value is None", "None is checked by identity");
+        } else if (article.slug === "python-list") {
           assert.deepEqual(block.cards.map(card => card.question), ["What is a list?", "How do you create an empty list?", "What is the time complexity of searching a list?", "Does a list preserve order?", "Is a list mutable?", "Can a list be sorted in place?"], "List deck covers the six requested concepts");
           assert.match(block.cards[0].answer, /\(like an array in JavaScript\)/u, "List definition includes the JavaScript comparison");
           assert.equal(block.cards[1].answer, "[] or list()", "List creation stays concise");
@@ -71,7 +82,7 @@ for (const [index, article] of articles.entries()) {
         assert.equal(new Set(block.cards.map(card => card.question)).size, block.cards.length, "Flashcard questions are unique");
         for (const card of block.cards) {
           assert.ok(card.question.trim() && card.answer.trim(), "Every flashcard has a question and answer");
-          if (card.code && article.slug !== "python-list-comprehensions") assert.ok(codes.includes(card.code), "Flashcard commands match the lesson");
+          if (card.code && !["python-list-comprehensions", "python-dictionary-comprehensions", "python-equality-vs-identity"].includes(article.slug)) assert.ok(codes.includes(card.code), "Flashcard commands match the lesson");
         }
         break;
       default:
@@ -137,4 +148,8 @@ assert.equal(articleBySlug.get("python-list").sections.flatMap(section => sectio
 assert.equal(articleBySlug.get("python-tuples").sections.flatMap(section => section.blocks ?? []).filter(block => block.type === "flashcards").length, 1, "Tuples has one flashcard deck");
 assert.equal(articleBySlug.get("python-sets").sections.flatMap(section => section.blocks ?? []).filter(block => block.type === "flashcards").length, 1, "Sets has one flashcard deck");
 assert.equal(articleBySlug.get("python-list-comprehensions").sections.flatMap(section => section.blocks ?? []).filter(block => block.type === "flashcards").length, 1, "List comprehensions has one flashcard deck");
+assert.equal(articleBySlug.get("python-dictionaries").sections.flatMap(section => section.blocks ?? []).filter(block => block.type === "flashcards").length, 1, "Dictionaries has one flashcard deck");
+assert.equal(articleBySlug.get("python-dictionary-comprehensions").sections.flatMap(section => section.blocks ?? []).filter(block => block.type === "flashcards").length, 1, "Dictionary comprehensions has one flashcard deck");
+assert.equal(articleBySlug.get("python-equality-vs-identity").sections.flatMap(section => section.blocks ?? []).filter(block => block.type === "flashcards").length, 1, "Equality vs identity has one flashcard deck");
+assert.equal(articleBySlug.get("python-main-method").sections.at(-1).blocks.filter(block => block.type === "flashcards").length, 1, "Main method ends with one flashcard deck");
 console.log("All 29 Python pages verified, including flashcards, list comprehension syntax, and preserved source notes outside revised Basic Setup.");

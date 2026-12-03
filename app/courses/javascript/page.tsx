@@ -5,9 +5,13 @@ import { articles, javascriptCategories, javascriptMentalModelCategories } from 
 
 export const metadata: Metadata = {
   title: "JavaScript Course",
-  description: "Learn JavaScript with articles organized into Basic, Advanced, Functions, Mental Model, Interviews, Performance, and OOP.",
+  description: "Learn JavaScript with articles organized into Basic, Advanced, Functions, The Hard Parts of JavaScript, Interviews, Performance, and OOP.",
   alternates: { canonical: "/courses/javascript" },
 };
+
+function sectionTitle(category: (typeof javascriptCategories)[number]) {
+  return category === "Mental Model" ? "The Hard Parts of JavaScript" : category;
+}
 
 export default function JavaScriptCoursePage() {
   const lessons = articles.filter(article => article.topic === "JavaScript")
@@ -23,7 +27,7 @@ export default function JavaScriptCoursePage() {
       </div>
       <nav className="filter-row course-categories" aria-label="JavaScript sections">
         {javascriptCategories.map(category => (
-          <a href={`#${category.toLowerCase().replaceAll(" ", "-")}`} key={category}>{category}</a>
+          <a href={`#${category.toLowerCase().replaceAll(" ", "-")}`} key={category}>{sectionTitle(category)}</a>
         ))}
       </nav>
       {javascriptCategories.map(category => {
@@ -33,23 +37,22 @@ export default function JavaScriptCoursePage() {
         return (
           <section className="course-section" id={id} aria-labelledby={`${id}-heading`} key={category}>
             <div className="course-section-heading">
-              <h2 id={`${id}-heading`}>{category}</h2>
+              <h2 id={`${id}-heading`}>{sectionTitle(category)}</h2>
               <span>{categoryArticles.length} {categoryArticles.length === 1 ? "article" : "articles"}</span>
             </div>
-            {groups.map(group => {
-              const groupArticles = categoryArticles.filter(article => article.category === group);
-              const groupId = group.toLowerCase().replaceAll(" ", "-");
-              return (
-                <div key={group} className={category === "Mental Model" ? "course-subsection" : undefined} id={category === "Mental Model" ? groupId : undefined}>
-                  {category === "Mental Model" && <h3>{group}</h3>}
-                  {groupArticles.length ? (
-                    <div className="articles-grid">
-                      {groupArticles.map(article => <ArticleCard article={article} headingLevel={category === "Mental Model" ? 4 : 3} key={article.slug} />)}
-                    </div>
-                  ) : <p className="course-empty">No articles yet in {group}.</p>}
-                </div>
-              );
-            })}
+            {categoryArticles.length ? (
+              <div className="articles-grid">
+                {groups.flatMap(group =>
+                  categoryArticles.filter(article => article.category === group).map((article, index) => (
+                    <ArticleCard
+                      key={article.slug}
+                      article={article}
+                      id={category === "Mental Model" && index === 0 ? group.toLowerCase().replaceAll(" ", "-") : undefined}
+                    />
+                  ))
+                )}
+              </div>
+            ) : <p className="course-empty">No articles yet in {category}.</p>}
           </section>
         );
       })}

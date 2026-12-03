@@ -83,7 +83,19 @@ export const pythonAdvancedArticles: Article[] = [
           },
           "Much better!",
           "Using a **main method** is a common pattern that you’ll see in Python programs, and it comes in handy for being able to write programs that work both on their own and when imported into other programs."
-        ]
+        ],
+        "blocks": [{
+          "type": "flashcards",
+          "title": "Python main guard",
+          "cards": [
+            { "question": "What is __name__ when you run python name_lib.py?", "answer": "\"__main__\"" },
+            { "question": "What is __name__ inside name_lib.py when you run import name_lib?", "answer": "\"name_lib\"" },
+            { "question": "How do you write the main guard?", "answer": "if __name__ == \"__main__\":" },
+            { "question": "When does an unguarded print at the top of a module run on import?", "answer": "When Python first loads the module." },
+            { "question": "Why put the example print inside the main guard?", "answer": "Other programs can import the helper functions without printing the example output." },
+            { "question": "Does Python automatically call a function named main?", "answer": "No. Call main() inside the guard to start it when the file runs directly." }
+          ]
+        }]
       }
     ]
   },

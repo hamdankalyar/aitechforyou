@@ -17,6 +17,9 @@ import { javascriptImmutableMutableSections } from "../content/javascript-immuta
 import { javascriptFunctionsSections } from "../content/javascript-functions-article.ts";
 import { javascriptPrinciplesSections } from "../content/javascript-principles-article.ts";
 import { javascriptGeneralizingFunctionsSections } from "../content/javascript-generalizing-functions-article.ts";
+import { javascriptClassesPrototypesSections } from "../content/javascript-classes-prototypes-article.ts";
+import { javascriptAsyncEventLoopSections } from "../content/javascript-asynchronous-event-loop-article.ts";
+import { javascriptTypeCoercionSections } from "../content/javascript-type-coercion-metaprogramming-article.ts";
 import { javascriptClosureSections } from "../content/javascript-closure-article.ts";
 import { closureSource, closureSteps } from "../content/javascript-closure-trace.ts";
 import { counterInsideSource, counterInsideSteps, counterReturnedSource, counterReturnedSteps } from "../content/javascript-closure-counter-trace.ts";
@@ -68,6 +71,9 @@ const articles = {
   "javascript-principles": javascriptPrinciplesSections,
   "javascript-generalizing-functions": javascriptGeneralizingFunctionsSections,
   "javascript-closure": javascriptClosureSections,
+  "javascript-type-coercion-metaprogramming": javascriptTypeCoercionSections,
+  "javascript-asynchronous-event-loop": javascriptAsyncEventLoopSections,
+  "javascript-classes-prototypes": javascriptClassesPrototypesSections,
 };
 const allSections = Object.values(articles).flat();
 
@@ -90,7 +96,53 @@ for (const states of Object.values(variablesExamples)) {
 }
 // Expected console output per article and section id. `error` names an intended thrown error.
 const expected = {
+  "javascript-classes-prototypes": {
+    "prototype-chain": { output: ["green", "blue", "green"] },
+    "object-oriented-javascript": { output: ["7"] },
+    "create-objects": { output: ["Mira", "green", "undefined"] },
+    "object-factory": { output: ["Go Zara", "false"] },
+    "object-create": { output: ["5", "true"] },
+    "own-properties": { output: ["true", "false", "true"] },
+    "arrow-this": { examples: [{ output: ["Go Mira"] }, { output: ["Zara"] }, { output: ["true", "true"] }] },
+    "new-keyword": { examples: [{ output: ["visitor", "true", "true"] }], output: ["Mira", "true"] },
+    "refactor-user-creator": { output: ["5 4", "true"] },
+    "class-keyword": { output: ["Go Zara", "false"] },
+    "public-static": { output: ["5", "undefined"] },
+    "public-instance": { examples: [{ output: ["waiting", "confirmed"] }], output: ["helper", "0"] },
+    "private-instance": { output: ["1"] },
+    "private-static": { examples: [{ output: ["full"] }], output: ["2"] },
+  },
+  "javascript-asynchronous-event-loop": {
+    "promise-states": { output: ["check stock", "leave counter", "sold out"], browserOnly: true },
+    "event-loop": { output: ["seal box", "print label", "collect parcel"], browserOnly: true },
+    "browser-apis": { output: ["still here"], browserOnly: true },
+    "sync-review": { output: ["mint", "packed"] },
+    "async-overview": { output: ["timer set", "bell"], browserOnly: true },
+    "callback-queue": { output: ["sealed"], browserOnly: true },
+    "fetch": { output: ["mint tea"], browserOnly: true },
+    "deferred-handlers": { examples: [{ output: ["order saved", "MINT"], browserOnly: true }, { output: ["empty shelf", "order cancelled"], browserOnly: true }] },
+    "timer-and-fetch": { output: ["requested", "response", "timer"], browserOnly: true },
+    "microtask-queue": { output: ["script", "promise", "timer"], browserOnly: true },
+    "microtask-questions": { examples: [{ output: ["TimeoutError"], browserOnly: true }, { output: ["menu"], browserOnly: true }], output: ["read", "reply", "archive"], browserOnly: true },
+  },
+  "javascript-type-coercion-metaprogramming": {
+    "form-input": { examples: [{ output: ["121", "13", "true"] }, { output: ["missing", "0", "invalid"] }] },
+    "math-operators": { examples: [{ output: ["122", "14"] }], output: ["54", "234", "20", "24"] },
+    "to-boolean": { examples: [{ output: ["true", "true", "false", "true"] }], output: ["true", "true", "false"] },
+    "coercion-rules": { examples: [{ output: ["1", "0", "0", "NaN", "number"] }], output: ["false", "true", "true", "false"] },
+    "stack-and-heap": { examples: [{ output: ["false", "false", "true"] }], output: ["3", "9"] },
+    "date-objects": { examples: [{ output: ["East", "1000"] }], output: ["2000", "0"] },
+    "to-primitive": { output: ["5", "5 seats"] },
+    "implement-to-primitive": { examples: [{ output: ["false", "true"] }], output: ["5", "five credits", "7"] },
+    "symbols": { examples: [{ output: ["fragile", "undefined"] }, { output: ["Park", "Museum"] }] },
+  },
   "javascript-closure": {
+    "why-closure-matters": { examples: [{ output: ["receipt"] }, { output: ["calculating", "16 16"] }, { output: ["Menu draft", "Menu final", "true"] }] },
+    "multiple-closures-questions": { output: ["5", "0"] },
+    "multiple-closures": { output: ["1", "2", "1"] },
+    "closure-scope": { output: ["Shelf Mint"] },
+    "function-scope-questions": { output: ["green"] },
+    "closure-introduction": { output: ["draft", "ready"] },
     "quick-check": { output: ["1", "2"] },
   },
   "javascript-generalizing-functions": {
@@ -593,12 +645,15 @@ if (process.argv[2]) {
   }
   const slugs = Object.keys(articles);
   const categoryLessons = {
-    Basic: slugs.filter(slug => !["javascript-symbol", "javascript-event-loop", "javascript-functions", "javascript-arrow-functions", "javascript-principles", "javascript-generalizing-functions", "javascript-closure"].includes(slug)),
+    Basic: slugs.filter(slug => !["javascript-symbol", "javascript-event-loop", "javascript-functions", "javascript-arrow-functions", "javascript-principles", "javascript-generalizing-functions", "javascript-closure", "javascript-type-coercion-metaprogramming", "javascript-asynchronous-event-loop", "javascript-classes-prototypes"].includes(slug)),
     Advanced: ["javascript-symbol", "javascript-event-loop"],
     Functions: ["javascript-functions", "javascript-arrow-functions"],
     "Principles of JavaScript": ["javascript-principles"],
     "Callbacks and higher order functions": ["javascript-generalizing-functions"],
     Closure: ["javascript-closure"],
+    "Type Coercion & Metaprogramming": ["javascript-type-coercion-metaprogramming"],
+    "Asynchronous JavaScript & the Event Loop": ["javascript-asynchronous-event-loop"],
+    "Classes & Prototypes (OOP)": ["javascript-classes-prototypes"],
   };
   assert.match(await page("/articles/javascript-map-filter-reduce"), /class="snapshot-lab variables-lab reduce-lab"/, "the reduce stepper renders");
   const principlesLesson = await page("/articles/javascript-principles");
@@ -608,6 +663,8 @@ if (process.argv[2]) {
   assert.match(principlesLesson, /Watch the stack change/, "the dedicated call stack walkthrough renders");
   assert.doesNotMatch(principlesLesson, /<dt>(num|multiplyBy2|output|newOutput|inputNumber|result)<\/dt>/, "the blackboard starts with no memory entries");
   const closureLesson = await page("/articles/javascript-closure");
+  assert.doesNotMatch(closureLesson, /href="[^"]*javascript-hard-parts/);
+  assert.equal((await fetch(new URL("/articles/javascript-hard-parts", base))).status, 404);
   assert.match(closureLesson, /Follow the returned function/, "the closure walkthrough renders");
   assert.match(closureLesson, /closure.js/, "the supplied returned-function code renders");
   assert.equal((closureLesson.match(/<div class="execution-board closure-board"><\/div>/g) ?? []).length, 3, "all three closure boards start empty like Principles");
@@ -683,22 +740,21 @@ if (process.argv[2]) {
     const section = course.match(new RegExp(`<section[^>]*id="${id}"[^>]*>([\\s\\S]*?)</section>`))?.[1];
     assert.ok(section, `${category} section exists`);
     const listed = [...section.matchAll(/<h[34]><a href="\/articles\/([^"]+)"/g)].map(match => match[1]);
-    const expected = category === "Mental Model" ? [...categoryLessons["Principles of JavaScript"], ...categoryLessons["Callbacks and higher order functions"], ...categoryLessons.Closure] : categoryLessons[category] ?? [];
+    const expected = category === "Mental Model" ? [...categoryLessons["Principles of JavaScript"], ...categoryLessons["Callbacks and higher order functions"], ...categoryLessons.Closure, ...categoryLessons["Type Coercion & Metaprogramming"], ...categoryLessons["Asynchronous JavaScript & the Event Loop"], ...categoryLessons["Classes & Prototypes (OOP)"]] : categoryLessons[category] ?? [];
     assert.deepEqual(listed, expected, `${category} articles are separate and in lesson order`);
     if (category === "Mental Model") {
-      for (const group of ["Principles of JavaScript", "Callbacks and higher order functions", "Closure"]) {
-        const groupId = group.toLowerCase().replaceAll(" ", "-");
-        const subgroup = section.match(new RegExp(`<div class="course-subsection" id="${groupId}">([\\s\\S]*?)(?=<div class="course-subsection"|$)`))?.[1];
-        assert.ok(subgroup, `${group} is inside Mental Model`);
-        assert.ok(subgroup.includes(`<h3>${group}</h3>`));
-        assert.deepEqual([...subgroup.matchAll(/<h4><a href="\/articles\/([^"]+)"/g)].map(match => match[1]), categoryLessons[group]);
+      assert.equal((section.match(/class="articles-grid"/g) ?? []).length, 1);
+      assert.doesNotMatch(section, /<h3>[^<]/, "chapter titles appear only inside the cards");
+      for (const group of ["Principles of JavaScript", "Callbacks and higher order functions", "Closure", "Type Coercion & Metaprogramming", "Asynchronous JavaScript & the Event Loop", "Classes & Prototypes (OOP)"]) {
+        const groupId = group.replaceAll("&", "&amp;").toLowerCase().replaceAll(" ", "-");
+        assert.ok(section.includes(`<article id="${groupId}"`), `the ${group} link targets its card`);
       }
     }
     if (!listed.length) assert.match(section, /No articles yet/);
     for (const articleSlug of listed) {
       const articlePage = await page(`/articles/${articleSlug}`);
       const articleCategory = Object.keys(categoryLessons).find(group => categoryLessons[group].includes(articleSlug));
-      const articleCategoryId = articleCategory.toLowerCase().replaceAll(" ", "-");
+      const articleCategoryId = articleCategory.replaceAll("&", "&amp;").toLowerCase().replaceAll(" ", "-");
       assert.ok(articlePage.includes(`href="/courses/javascript#${articleCategoryId}"`));
       assert.doesNotMatch(articlePage, /Lesson [0-9]+:/);
     }

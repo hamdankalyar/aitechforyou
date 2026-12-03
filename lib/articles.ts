@@ -13,6 +13,9 @@ import { javascriptImmutableMutableSections } from "@/topics/javascript/content/
 import { javascriptFunctionsSections } from "@/topics/javascript/content/javascript-functions-article";
 import { javascriptPrinciplesSections } from "@/topics/javascript/content/javascript-principles-article";
 import { javascriptGeneralizingFunctionsSections } from "@/topics/javascript/content/javascript-generalizing-functions-article";
+import { javascriptClassesPrototypesSections } from "@/topics/javascript/content/javascript-classes-prototypes-article";
+import { javascriptAsyncEventLoopSections } from "@/topics/javascript/content/javascript-asynchronous-event-loop-article";
+import { javascriptTypeCoercionSections } from "@/topics/javascript/content/javascript-type-coercion-metaprogramming-article";
 import { javascriptClosureSections } from "@/topics/javascript/content/javascript-closure-article";
 import { javascriptArrowFunctionsSections } from "@/topics/javascript/content/javascript-arrow-functions-article";
 import { javascriptScopeSections } from "@/topics/javascript/content/javascript-scope-article";
@@ -124,7 +127,7 @@ export type ArticleSection = {
 };
 
 export const javascriptCategories = ["Basic", "Advanced", "Functions", "Mental Model", "Interviews", "Performance", "OOP"] as const;
-export const javascriptMentalModelCategories = ["Principles of JavaScript", "Callbacks and higher order functions", "Closure"] as const;
+export const javascriptMentalModelCategories = ["Principles of JavaScript", "Callbacks and higher order functions", "Closure", "Type Coercion & Metaprogramming", "Asynchronous JavaScript & the Event Loop", "Classes & Prototypes (OOP)"] as const;
 export const reactNativeCategories = ["Basics", "Components", "Styling", "Navigation", "State", "Device", "Performance"] as const;
 export const electronCategories = ["Basics", "Processes", "Files", "Frameworks", "Desktop", "Native"] as const;
 
@@ -142,6 +145,7 @@ export type Article = {
     title: string;
     order: number;
     practiceTime: string;
+    hideSectionNumbers?: boolean;
     nextTitle: string;
     nextDescription: string;
     exercise: { id: string; label: string };
@@ -1630,11 +1634,11 @@ export const articles: Article[] = [
     topic: "JavaScript",
     category: "Closure",
     date: "Oct 14, 2026",
-    readTime: "5 min read",
+    readTime: "10 min read",
     accent: "yellow",
     number: "68",
     series: {
-      title: "JavaScript, made visible", order: 29, practiceTime: "3 min to explore",
+      title: "JavaScript, made visible", order: 29, hideSectionNumbers: true, practiceTime: "3 min to explore",
       nextTitle: "More closure lessons",
       nextDescription: "More lessons are in preparation.",
       exercise: { id: "trace-the-code", label: "Trace the returned function" },
@@ -1642,9 +1646,68 @@ export const articles: Article[] = [
     },
     sections: javascriptClosureSections,
     sources: [
-      { title: "JavaScript: The Hard Parts · Closure", url: "https://master.dev/courses/javascript-hard-parts-v3/closure/" },
       { title: "MDN · Closures", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures" },
     ],
+  },
+  {
+    slug: "javascript-type-coercion-metaprogramming",
+    title: "Type Coercion & Metaprogramming",
+    excerpt: "See why adding 1 to a form value can produce 121, then give an object its own conversion rules.",
+    topic: "JavaScript",
+    category: "Type Coercion & Metaprogramming",
+    date: "Dec 3, 2026",
+    readTime: "8 min read",
+    accent: "yellow",
+    number: "69",
+    series: {
+      title: "JavaScript, made visible", order: 30, practiceTime: "Flashcards after each topic",
+      hideSectionNumbers: true,
+      nextTitle: "More type coercion lessons",
+      nextDescription: "More lessons are in preparation.",
+      exercise: { id: "form-input", label: "Try a form value" },
+      illustration: { line: '"12" + 1', value: '"121"', notes: ["Start with text.", "Join the digits."] },
+    },
+    sections: javascriptTypeCoercionSections,
+  },
+  {
+    slug: "javascript-asynchronous-event-loop",
+    title: "Asynchronous JavaScript & the Event Loop",
+    excerpt: "Follow a timer and a fetch request through the browser to see when each callback gets to run.",
+    topic: "JavaScript",
+    category: "Asynchronous JavaScript & the Event Loop",
+    date: "Dec 3, 2026",
+    readTime: "8 min read",
+    accent: "yellow",
+    number: "70",
+    series: {
+      title: "JavaScript, made visible", order: 31, practiceTime: "Flashcards after each topic",
+      hideSectionNumbers: true,
+      nextTitle: "More asynchronous JavaScript lessons",
+      nextDescription: "More lessons are in preparation.",
+      exercise: { id: "microtask-queue", label: "Predict the output" },
+      illustration: { line: "queueMicrotask(report)", value: "report()", notes: ["Finish the script.", "Run the queued function."] },
+    },
+    sections: javascriptAsyncEventLoopSections,
+  },
+  {
+    slug: "javascript-classes-prototypes",
+    title: "Classes & Prototypes (OOP)",
+    excerpt: "Build a game player from an object literal up to a class with shared methods and private state.",
+    topic: "JavaScript",
+    category: "Classes & Prototypes (OOP)",
+    date: "Dec 3, 2026",
+    readTime: "10 min read",
+    accent: "yellow",
+    number: "71",
+    series: {
+      title: "JavaScript, made visible", order: 32, practiceTime: "Flashcards after each topic",
+      hideSectionNumbers: true,
+      nextTitle: "More classes and prototypes lessons",
+      nextDescription: "More lessons are in preparation.",
+      exercise: { id: "object-create", label: "Try a shared method" },
+      illustration: { line: "player.award()", value: "score", notes: ["Share the method.", "Keep each player's score."] },
+    },
+    sections: javascriptClassesPrototypesSections,
   },
   {
     slug: "electron-introduction",
