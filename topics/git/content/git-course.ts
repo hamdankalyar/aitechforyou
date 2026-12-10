@@ -13,7 +13,9 @@ export const gitCourseGroups = [
   { id: "recording-changes", title: "Recording changes", lessons: [
     { href: "/articles/from-edited-file-to-first-commit", practice: ["/learn/git/stage-a-file", "/learn/git/first-commit", "/learn/git/commit-again"] },
     { href: "/articles/git-log", practice: ["/learn/git/read-history", "/articles/git-status-diff-and-log"] },
-    { href: "/articles/teach-git-what-to-ignore", practice: [] },
+  ] },
+  { id: "internals", title: "Internals", lessons: [
+    { href: "/articles/git-different-hashes", practice: [] },
   ] },
   { id: "branches-and-merging", title: "Branches and merging", lessons: [
     { href: "/articles/branches-are-labels-that-move", practice: [] },
@@ -23,6 +25,7 @@ export const gitCourseGroups = [
     { href: "/articles/put-unfinished-work-on-a-shelf", practice: [] },
   ] },
   { id: "working-together", title: "Working together", lessons: [
+    { href: "/articles/teach-git-what-to-ignore", practice: [] },
     { href: "/articles/your-branch-their-branch-and-origin-main", practice: [] },
     { href: "/articles/push-pull-and-the-upstream-connection", practice: [] },
     { href: "/articles/from-fork-to-pull-request", practice: [] },

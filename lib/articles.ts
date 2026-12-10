@@ -67,6 +67,7 @@ import { gitForkSections } from "@/topics/git/content/git-fork-article";
 import { gitStashSections } from "@/topics/git/content/git-stash-article";
 import { gitRepositorySections } from "@/topics/git/content/git-repository-article";
 import { gitLogSections } from "@/topics/git/content/git-log-article";
+import { gitDifferentHashesSections } from "@/topics/git/content/git-different-hashes-article";
 import { gitCourseTitle } from "@/topics/git/content/git-course";
 import { aiForEveryoneArticles } from "@/topics/ai/content/ai-for-everyone";
 import { aiGenerativeAgenticSections } from "@/topics/ai/content/ai-generative-agentic-guide";
@@ -1877,8 +1878,8 @@ export const articles: Article[] = [
       order: 6,
       hideSectionNumbers: true,
       practiceTime: "5 flashcards · 3 test questions",
-      nextTitle: "Teach Git what to ignore",
-      nextDescription: "Choose which untracked files Git should leave out of its usual reports.",
+      nextTitle: "Different Hashes",
+      nextDescription: "See why identical files can belong to commits with different identifiers.",
       exercise: { id: "try-the-log", label: "Read your history" },
       illustration: { line: "git log --oneline", value: "history", notes: ["Read a commit.", "Find its message."] },
     },
@@ -1886,6 +1887,34 @@ export const articles: Article[] = [
     sources: [
       { title: "Git notebook · Git log", url: "https://dynamic-birch-29e.notion.site/Git-log-3aa74eaee48c80a59895fb170460c86e" },
       { title: "Git · log", url: "https://git-scm.com/docs/git-log" },
+    ],
+  },
+  {
+    slug: "git-different-hashes",
+    title: "Different Hashes",
+    excerpt: "See how commit metadata and parent history affect the identifier, even when the files match.",
+    topic: "Git",
+    date: "Dec 10, 2026",
+    readTime: "5 min read",
+    accent: "coral",
+    number: "07",
+    series: {
+      title: gitCourseTitle,
+      order: 7,
+      hideSectionNumbers: true,
+      practiceTime: "5 flashcards · 3 test questions",
+      nextTitle: "Git Plumbing",
+      nextDescription: "Meet the lower-level commands behind everyday Git operations.",
+      exercise: { id: "inspect-a-commit", label: "Inspect a commit" },
+      illustration: { line: "files + metadata + parents", value: "hash", notes: ["Same files?", "Check the other details."] },
+    },
+    sections: gitDifferentHashesSections,
+    sources: [
+      { title: "Git notebook · Different Hashes", url: "https://dynamic-birch-29e.notion.site/Different-Hashes-3aa74eaee48c80729572d852ac773b95" },
+      { title: "Git · Commit information", url: "https://git-scm.com/docs/git-commit-tree#_commit_information" },
+      { title: "Git · Object hash formats", url: "https://git-scm.com/docs/hash-function-transition" },
+      { title: "Git · Inspecting a commit", url: "https://git-scm.com/docs/git-show" },
+      { title: "Git · Checking the object format", url: "https://git-scm.com/docs/git-rev-parse" },
     ],
   },
 ];
