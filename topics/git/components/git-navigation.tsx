@@ -4,7 +4,7 @@ import { gitReferenceGroups } from "@/topics/git/content/git-references";
 export function GitNavigation({ current }: { current?: "course" | "reference" }) {
   return <nav className="git-resource-links" aria-label="Git resources">
     <Link href="/courses/git" aria-current={current === "course" ? "page" : undefined}>← Git course</Link>
-    {current !== "reference" && <Link href="/learn/git">Command reference ↗</Link>}
+    {!current && <Link href="/learn/git">Command reference ↗</Link>}
   </nav>;
 }
 

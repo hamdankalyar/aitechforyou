@@ -17,7 +17,8 @@ export const gitLessons: GitLessonSummary[] = [
   gitHistoryLesson,
 ];
 
-export const publishedGitLessons = gitLessons;
+// The rebuilt course publishes articles only; retired short lessons redirect.
+export const publishedGitLessons: GitLessonSummary[] = [];
 
 export const gitConfigGuide = "/articles/git-config-identity-and-overrides";
 
@@ -40,7 +41,6 @@ const guideKeywords: Record<string, string> = {
 export function getGitResources(articles: Article[]) {
   return [
     ...gitReferences.map(reference => ({ ...reference, kind: "Reference", content: reference.sections.flatMap(section => [section.heading, ...section.commands.map(command => command.command)]).join(" ") })),
-    ...gitLessons.filter(lesson => lesson.href !== gitConfigReference.href).map(lesson => ({ ...lesson, kind: "Lesson", content: "" })),
     ...articles.filter(article => article.topic === "Git").map(article => ({
       title: article.title,
       href: `/articles/${article.slug}`,
