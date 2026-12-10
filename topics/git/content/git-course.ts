@@ -16,6 +16,7 @@ export const gitCourseGroups = [
   ] },
   { id: "internals", title: "Internals", lessons: [
     { href: "/articles/git-different-hashes", practice: [] },
+    { href: "/articles/git-plumbing", practice: [] },
   ] },
   { id: "branches-and-merging", title: "Branches and merging", lessons: [
     { href: "/articles/branches-are-labels-that-move", practice: [] },

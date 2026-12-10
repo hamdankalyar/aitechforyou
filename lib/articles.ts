@@ -68,6 +68,7 @@ import { gitStashSections } from "@/topics/git/content/git-stash-article";
 import { gitRepositorySections } from "@/topics/git/content/git-repository-article";
 import { gitLogSections } from "@/topics/git/content/git-log-article";
 import { gitDifferentHashesSections } from "@/topics/git/content/git-different-hashes-article";
+import { gitPlumbingSections } from "@/topics/git/content/git-plumbing-article";
 import { gitCourseTitle } from "@/topics/git/content/git-course";
 import { aiForEveryoneArticles } from "@/topics/ai/content/ai-for-everyone";
 import { aiGenerativeAgenticSections } from "@/topics/ai/content/ai-generative-agentic-guide";
@@ -1858,8 +1859,6 @@ export const articles: Article[] = [
     },
     sections: gitRepositorySections,
     sources: [
-      { title: "Git notebook · Repository", url: "https://dynamic-birch-29e.notion.site/Repository-3aa74eaee48c8042acb5f7997285e7ca" },
-      { title: "Git notebook · Status", url: "https://dynamic-birch-29e.notion.site/Status-3aa74eaee48c80018f50f40b51176813" },
       { title: "Git · init", url: "https://git-scm.com/docs/git-init" },
       { title: "Git · status", url: "https://git-scm.com/docs/git-status" },
     ],
@@ -1885,7 +1884,6 @@ export const articles: Article[] = [
     },
     sections: gitLogSections,
     sources: [
-      { title: "Git notebook · Git log", url: "https://dynamic-birch-29e.notion.site/Git-log-3aa74eaee48c80a59895fb170460c86e" },
       { title: "Git · log", url: "https://git-scm.com/docs/git-log" },
     ],
   },
@@ -1910,11 +1908,37 @@ export const articles: Article[] = [
     },
     sections: gitDifferentHashesSections,
     sources: [
-      { title: "Git notebook · Different Hashes", url: "https://dynamic-birch-29e.notion.site/Different-Hashes-3aa74eaee48c80729572d852ac773b95" },
       { title: "Git · Commit information", url: "https://git-scm.com/docs/git-commit-tree#_commit_information" },
       { title: "Git · Object hash formats", url: "https://git-scm.com/docs/hash-function-transition" },
       { title: "Git · Inspecting a commit", url: "https://git-scm.com/docs/git-show" },
       { title: "Git · Checking the object format", url: "https://git-scm.com/docs/git-rev-parse" },
+    ],
+  },
+  {
+    slug: "git-plumbing",
+    title: "Git Plumbing",
+    excerpt: "Follow a hash to its loose-object path and see how packed storage changes what appears on disk.",
+    topic: "Git",
+    date: "Dec 10, 2026",
+    readTime: "4 min read",
+    accent: "coral",
+    number: "08",
+    series: {
+      title: gitCourseTitle,
+      order: 8,
+      hideSectionNumbers: true,
+      practiceTime: "5 flashcards · 3 test questions",
+      nextTitle: "cat-file",
+      nextDescription: "Inspect an object through Git without opening its compressed storage file.",
+      exercise: { id: "inspect-storage", label: "Inspect object storage" },
+      illustration: { line: ".git/objects/5b/…", value: "objects", notes: ["Split the hash.", "Locate the object."] },
+    },
+    sections: gitPlumbingSections,
+    sources: [
+      { title: "Git book · Plumbing and porcelain", url: "https://git-scm.com/book/en/v2/Git-Internals-Plumbing-and-Porcelain" },
+      { title: "Git · Repository layout", url: "https://git-scm.com/docs/gitrepository-layout" },
+      { title: "Git · Counting objects", url: "https://git-scm.com/docs/git-count-objects" },
+      { title: "Git · Resolving repository paths", url: "https://git-scm.com/docs/git-rev-parse" },
     ],
   },
 ];
