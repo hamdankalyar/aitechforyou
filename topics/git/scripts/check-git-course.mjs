@@ -5,27 +5,34 @@ import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "
 import { tmpdir } from "node:os";
 import { join, relative, isAbsolute } from "node:path";
 import { gitRepositorySections } from "../content/git-repository-article.ts";
+import { gitStatusSections } from "../content/git-status-article.ts";
 import { gitCourseGroups } from "../content/git-course.ts";
 import { gitCourseRedirects } from "../content/git-course-redirects.ts";
 import ts from "typescript";
 
-const ids = gitRepositorySections.map(section => section.id);
-assert.equal(new Set(ids).size, ids.length, "Section anchors must be unique");
-for (const section of gitRepositorySections) {
-  for (const paragraph of section.paragraphs) {
-    const text = typeof paragraph === "string" ? paragraph : paragraph.text;
-    assert.match(text, /^\*\*[^*]+\*\* /, "Each teaching bullet starts with a bold term");
-    assert.ok(text.split(/\s+/).length <= 22, `Keep this bullet short: ${text}`);
+const lessonContent = [
+  { slug: "git-repository", title: "Repository", sections: gitRepositorySections },
+  { slug: "git-status", title: "Status", sections: gitStatusSections },
+];
+for (const { sections } of lessonContent) {
+  const ids = sections.map(section => section.id);
+  assert.equal(new Set(ids).size, ids.length, "Section anchors must be unique");
+  for (const section of sections) {
+    for (const paragraph of section.paragraphs) {
+      const text = typeof paragraph === "string" ? paragraph : paragraph.text;
+      assert.match(text, /^\*\*[^*]+\*\* /, "Each teaching bullet starts with a bold term");
+      assert.ok(text.split(/\s+/).length <= 22, `Keep this bullet short: ${text}`);
+    }
   }
-}
-const quiz = gitRepositorySections.flatMap(section => section.blocks ?? []).find(block => block.type === "quiz-mode");
-assert.ok(quiz.questions.length > 0, "Each lesson needs a test, without a fixed question count");
-const cards = gitRepositorySections.flatMap(section => section.blocks ?? []).find(block => block.type === "flashcards");
-assert.ok(cards.cards.length > 0, "Each lesson needs flashcards");
-assert.doesNotMatch(JSON.stringify(gitRepositorySections), /notion|notebook|dynamic-birch/i);
-for (const question of quiz.questions) {
-  assert.equal(question.answers.filter(answer => answer.correct).length, 1);
-  assert.ok(question.answers.every(answer => answer.explanation.trim().length > 0));
+  const quiz = sections.flatMap(section => section.blocks ?? []).find(block => block.type === "quiz-mode");
+  assert.ok(quiz.questions.length > 0, "Each lesson needs a test, without a fixed question count");
+  const cards = sections.flatMap(section => section.blocks ?? []).find(block => block.type === "flashcards");
+  assert.ok(cards.cards.length > 0, "Each lesson needs flashcards");
+  assert.doesNotMatch(JSON.stringify(sections), /notion|notebook|dynamic-birch/i);
+  for (const question of quiz.questions) {
+    assert.equal(question.answers.filter(answer => answer.correct).length, 1);
+    assert.ok(question.answers.every(answer => answer.explanation.trim().length > 0));
+  }
 }
 
 // Exercise the exact beginner workflow in an isolated temporary repository.
@@ -40,6 +47,25 @@ try {
   assert.equal(git("-c", "core.excludesFile=", "status", "--short", "--untracked-files=all"), "?? notes.txt");
   assert.equal(git("ls-files"), "", "Saving the file must not stage it");
   assert.equal(readFileSync(join(practice, "notes.txt"), "utf8"), "My first Git note\n");
+  writeFileSync(join(practice, "notes.txt"), "My first Git note\nI can read Git status.\n");
+  assert.match(git("status"), /Untracked files:[\s\S]*notes\.txt/);
+  assert.equal(git("-c", "core.excludesFile=", "status", "--short"), "?? notes.txt", "Editing an untracked file leaves it untracked");
+  assert.equal(git("ls-files"), "", "Checking status must not stage the file");
+
+  // Produce the illustrated later states without changing the learner's repository.
+  git("add", "notes.txt");
+  assert.match(git("status"), /Changes to be committed:[\s\S]*new file:\s+notes\.txt/);
+  git("-c", "user.name=Course Check", "-c", "user.email=course@example.test", "-c", "commit.gpgSign=false", "-c", "core.hooksPath=disabled-hooks", "commit", "-m", "Add practice notes");
+  assert.match(git("status"), /nothing to commit, working tree clean/);
+  assert.doesNotMatch(git("status"), /notes\.txt/, "Unchanged committed files are omitted");
+  writeFileSync(join(practice, "notes.txt"), "A later edit\n");
+  assert.match(git("status"), /Changes not staged for commit:[\s\S]*modified:\s+notes\.txt/);
+  git("add", "notes.txt");
+  writeFileSync(join(practice, "notes.txt"), "Another edit after staging\n");
+  const mixed = git("status");
+  assert.match(mixed, /Changes to be committed:/);
+  assert.match(mixed, /Changes not staged for commit:/);
+  assert.equal((mixed.match(/modified:\s+notes\.txt/g) ?? []).length, 2);
 } finally {
   const target = realpathSync(practice);
   const withinTemp = relative(tempRoot, target);
@@ -89,13 +115,17 @@ for (let index = 0; index < primaryLessons.length; index++) {
 }
 const legacy = await fetch(new URL("/learn/git?view=guides", base));
 assert.equal(new URL(legacy.url).pathname, "/courses/git", "Old guide hub leads to the course");
-const article = (await page("/articles/git-repository")).replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "").replace(/<!--[\s\S]*?-->/g, "");
-for (const id of ids) assert.ok(article.includes(`id="${id}"`), id);
-assert.match(article, /href="\/courses\/git"/);
-assert.ok(article.includes(`Question 1 of ${quiz.questions.length}`));
-assert.ok(article.includes(`${cards.cards.length} flashcards · ${quiz.questions.length} test questions`));
-assert.match(article, /Repository flashcards/);
-assert.equal((article.match(/← Git course/g) ?? []).length, 1, "Only one back link above the lesson");
+for (const { slug, title, sections } of lessonContent) {
+  const article = (await page(`/articles/${slug}`)).replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "").replace(/<!--[\s\S]*?-->/g, "");
+  const quiz = sections.flatMap(section => section.blocks ?? []).find(block => block.type === "quiz-mode");
+  const cards = sections.flatMap(section => section.blocks ?? []).find(block => block.type === "flashcards");
+  for (const { id } of sections) assert.ok(article.includes(`id="${id}"`), id);
+  assert.match(article, /href="\/courses\/git"/);
+  assert.ok(article.includes(`Question 1 of ${quiz.questions.length}`));
+  assert.ok(article.includes(`${cards.cards.length} flashcards · ${quiz.questions.length} test questions`));
+  assert.ok(article.includes(`${title} flashcards`));
+  assert.equal((article.match(/← Git course/g) ?? []).length, 1, "Only one back link above the lesson");
+}
 assert.match(await page("/courses"), /href="\/courses\/git"/);
 const sitemap = await page("/sitemap.xml");
 assert.match(sitemap, /\/courses\/git</);

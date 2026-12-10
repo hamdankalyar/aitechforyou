@@ -1,10 +1,14 @@
-import type { Article } from "@/lib/articles";
+import type { Article, ArticleSection } from "@/lib/articles";
 import { gitCourseTitle } from "./git-course";
 import { gitRepositorySections } from "./git-repository-article";
+import { gitStatusSections } from "./git-status-article";
 
-const reviewBlocks = gitRepositorySections.flatMap(section => section.blocks ?? []);
-const cardCount = reviewBlocks.flatMap(block => block.type === "flashcards" ? block.cards : []).length;
-const questionCount = reviewBlocks.flatMap(block => block.type === "quiz-mode" ? block.questions : []).length;
+function reviewSummary(sections: ArticleSection[]) {
+  const blocks = sections.flatMap(section => section.blocks ?? []);
+  const cardCount = blocks.flatMap(block => block.type === "flashcards" ? block.cards : []).length;
+  const questionCount = blocks.flatMap(block => block.type === "quiz-mode" ? block.questions : []).length;
+  return `${cardCount} flashcards · ${questionCount} test questions`;
+}
 
 export const gitCourseArticles: Article[] = [{
   slug: "git-repository",
@@ -20,7 +24,7 @@ export const gitCourseArticles: Article[] = [{
     title: gitCourseTitle,
     order: 1,
     hideSectionNumbers: true,
-    practiceTime: `${cardCount} flashcards · ${questionCount} test questions`,
+    practiceTime: reviewSummary(gitRepositorySections),
     nextTitle: "Status",
     nextDescription: "Check which files Git sees in your practice repository.",
     exercise: { id: "create-repository", label: "Create a repository" },
@@ -31,4 +35,25 @@ export const gitCourseArticles: Article[] = [{
     { title: "Git · Initializing a repository", url: "https://git-scm.com/docs/git-init" },
     { title: "Git · Repository layout", url: "https://git-scm.com/docs/gitrepository-layout" },
   ],
+}, {
+  slug: "git-status",
+  title: "Status",
+  excerpt: "Read Git's change report and recognize untracked, staged, unstaged, and clean states.",
+  topic: "Git",
+  date: "Dec 10, 2026",
+  readTime: "4 min read",
+  accent: "coral",
+  number: "02",
+  series: {
+    title: gitCourseTitle,
+    order: 2,
+    hideSectionNumbers: true,
+    practiceTime: reviewSummary(gitStatusSections),
+    nextTitle: "Staging",
+    nextDescription: "Choose the changes to include in your next recorded version.",
+    exercise: { id: "try-it-yourself", label: "Read your file's state" },
+    illustration: { line: "git status", value: "??", notes: ["Read the report.", "Know what's pending."] },
+  },
+  sections: gitStatusSections,
+  sources: [{ title: "Git · Status reference", url: "https://git-scm.com/docs/git-status" }],
 }];
