@@ -717,7 +717,7 @@ export const articles: Article[] = [
     number: "06",
     shortLesson: gitInitLesson,
     series: {
-      title: "Git, made visible", order: 2, practiceTime: "3 min to explore",
+      title: gitCourseTitle, order: 5, hideSectionNumbers: true, practiceTime: "5 flashcards · 3 test questions",
       nextTitle: "Read what Git is telling you",
       nextDescription: "Use status, diff, and log to ask different questions about your current work and recorded history.",
       exercise: { id: "try-the-commit", label: "Try staging and committing" }, illustration: "staging",
