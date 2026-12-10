@@ -1,11 +1,12 @@
-// Run against a local server: node topics/git/scripts/check-git-course.mjs [base URL]
+// Use --offline before deployment, or pass the deployed base URL for page checks.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative, isAbsolute } from "node:path";
 import { gitRepositorySections } from "../content/git-repository-article.ts";
 import { gitStatusSections } from "../content/git-status-article.ts";
+import { gitStagingSections } from "../content/git-staging-article.ts";
 import { gitCourseGroups } from "../content/git-course.ts";
 import { gitCourseRedirects } from "../content/git-course-redirects.ts";
 import ts from "typescript";
@@ -13,6 +14,7 @@ import ts from "typescript";
 const lessonContent = [
   { slug: "git-repository", title: "Repository", sections: gitRepositorySections },
   { slug: "git-status", title: "Status", sections: gitStatusSections },
+  { slug: "git-staging", title: "Staging", sections: gitStagingSections },
 ];
 for (const { sections } of lessonContent) {
   const ids = sections.map(section => section.id);
@@ -55,6 +57,14 @@ try {
   // Produce the illustrated later states without changing the learner's repository.
   git("add", "notes.txt");
   assert.match(git("status"), /Changes to be committed:[\s\S]*new file:\s+notes\.txt/);
+  const beforeEdit = "My first Git note\nI can read Git status.";
+  assert.equal(git("show", ":notes.txt"), beforeEdit);
+  writeFileSync(join(practice, "notes.txt"), `${beforeEdit}\nI choose what to stage.\n`);
+  assert.equal(git("show", ":notes.txt"), beforeEdit, "A later save must not change staged contents");
+  assert.match(git("status"), /Changes not staged for commit:/);
+  git("add", "notes.txt");
+  assert.equal(git("show", ":notes.txt"), `${beforeEdit}\nI choose what to stage.`);
+  assert.doesNotMatch(git("status"), /Changes not staged for commit:/);
   git("-c", "user.name=Course Check", "-c", "user.email=course@example.test", "-c", "commit.gpgSign=false", "-c", "core.hooksPath=disabled-hooks", "commit", "-m", "Add practice notes");
   assert.match(git("status"), /nothing to commit, working tree clean/);
   assert.doesNotMatch(git("status"), /notes\.txt/, "Unchanged committed files are omitted");
@@ -66,6 +76,31 @@ try {
   assert.match(mixed, /Changes to be committed:/);
   assert.match(mixed, /Changes not staged for commit:/);
   assert.equal((mixed.match(/modified:\s+notes\.txt/g) ?? []).length, 2);
+
+  writeFileSync(join(practice, "app.js"), "console.log('Hello');\n");
+  writeFileSync(join(practice, "README.md"), "Practice project\n");
+  git("add", "app.js");
+  assert.equal(git("ls-files", "README.md"), "", "Selecting one file must leave other new files untracked");
+  git("add", "app.js", "README.md");
+  assert.deepEqual(git("ls-files").split("\n"), ["README.md", "app.js", "notes.txt"], "Adding paths must retain previous selections");
+  git("-c", "user.name=Course Check", "-c", "user.email=course@example.test", "-c", "commit.gpgSign=false", "-c", "core.hooksPath=disabled-hooks", "commit", "-m", "Add example files");
+
+  mkdirSync(join(practice, "src"));
+  writeFileSync(join(practice, "src", "child.txt"), "Nested file\n");
+  writeFileSync(join(practice, "outside.txt"), "Root file\n");
+  git("-C", "src", "add", ".");
+  assert.equal(git("ls-files", "src/child.txt"), "src/child.txt");
+  assert.equal(git("ls-files", "outside.txt"), "", "A nested dot must not select a file above it");
+  writeFileSync(join(practice, "app.js"), "console.log('Updated');\n");
+  unlinkSync(join(practice, "README.md"));
+  writeFileSync(join(practice, ".git", "info", "exclude"), "ignored.tmp\n");
+  writeFileSync(join(practice, "ignored.tmp"), "Ignored file\n");
+  git("add", ".");
+  const selection = git("diff", "--cached", "--name-status");
+  assert.match(selection, /D\s+README\.md/);
+  assert.match(selection, /M\s+app\.js/);
+  assert.match(selection, /A\s+outside\.txt/);
+  assert.equal(git("ls-files", "ignored.tmp"), "", "Dot selection must respect ignore rules for new files");
 } finally {
   const target = realpathSync(practice);
   const withinTemp = relative(tempRoot, target);
@@ -73,21 +108,9 @@ try {
   rmSync(target, { recursive: true, force: true });
 }
 
-const base = process.argv[2] ?? "http://localhost:3000";
-async function page(path) {
-  const response = await fetch(new URL(path, base));
-  assert.equal(response.status, 200, path);
-  return response.text();
-}
-const course = await page("/courses/git");
-assert.match(course, /href="\/articles\/git-repository"/);
-assert.doesNotMatch(course, /Course notes|href="\/learn\/git\?view=guides"/);
-assert.match(course, /class="article-card coral"/, "Use the shared JavaScript course card layout");
-assert.doesNotMatch(course, /Optional practice|git-course-card|Command reference/);
 const primaryLessons = gitCourseGroups.flatMap(group => group.lessons);
 const allCoursePaths = primaryLessons.map(lesson => lesson.href);
 assert.equal(new Set(allCoursePaths).size, allCoursePaths.length, "Each lesson appears once in the course");
-for (const path of allCoursePaths) assert.ok(course.includes(`href="${path}"`), `Published lesson is listed: ${path}`);
 // Every published Git article belongs to the new course.
 const registry = ts.createSourceFile("git-course-articles.ts", readFileSync(new URL("../content/git-course-articles.ts", import.meta.url), "utf8"), ts.ScriptTarget.Latest, true);
 function checkRegistry(node) {
@@ -103,6 +126,25 @@ checkRegistry(registry);
 const mainRegistry = readFileSync(new URL("../../../lib/articles.ts", import.meta.url), "utf8");
 assert.match(mainRegistry, /\.\.\.gitCourseArticles/);
 assert.doesNotMatch(mainRegistry, /topic: "Git",/, "Old inline Git articles must stay unpublished");
+assert.deepEqual(allCoursePaths, lessonContent.map(lesson => `/articles/${lesson.slug}`), "Every lesson has offline coverage in course order");
+
+if (process.argv.includes("--offline") || !process.argv[2]) {
+  console.log("Offline Git course checks passed: lesson structure, quizzes, flashcards, course order, and Git practice commands.");
+  process.exit(0);
+}
+
+const base = process.argv[2];
+async function page(path) {
+  const response = await fetch(new URL(path, base));
+  assert.equal(response.status, 200, path);
+  return response.text();
+}
+const course = await page("/courses/git");
+assert.match(course, /href="\/articles\/git-repository"/);
+assert.doesNotMatch(course, /Course notes|href="\/learn\/git\?view=guides"/);
+assert.match(course, /class="article-card coral"/, "Use the shared JavaScript course card layout");
+assert.doesNotMatch(course, /Optional practice|git-course-card|Command reference/);
+for (const path of allCoursePaths) assert.ok(course.includes(`href="${path}"`), `Published lesson is listed: ${path}`);
 for (let index = 0; index < primaryLessons.length; index++) {
   const lesson = primaryLessons[index];
   const html = await page(lesson.href);

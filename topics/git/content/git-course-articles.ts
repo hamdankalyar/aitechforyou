@@ -2,6 +2,7 @@ import type { Article, ArticleSection } from "@/lib/articles";
 import { gitCourseTitle } from "./git-course";
 import { gitRepositorySections } from "./git-repository-article";
 import { gitStatusSections } from "./git-status-article";
+import { gitStagingSections } from "./git-staging-article";
 
 function reviewSummary(sections: ArticleSection[]) {
   const blocks = sections.flatMap(section => section.blocks ?? []);
@@ -56,4 +57,25 @@ export const gitCourseArticles: Article[] = [{
   },
   sections: gitStatusSections,
   sources: [{ title: "Git · Status reference", url: "https://git-scm.com/docs/git-status" }],
+}, {
+  slug: "git-staging",
+  title: "Staging",
+  excerpt: "Select files with git add and see why later edits need to be staged again.",
+  topic: "Git",
+  date: "Dec 10, 2026",
+  readTime: "5 min read",
+  accent: "coral",
+  number: "03",
+  series: {
+    title: gitCourseTitle,
+    order: 3,
+    hideSectionNumbers: true,
+    practiceTime: reviewSummary(gitStagingSections),
+    nextTitle: "Commit",
+    nextDescription: "Record the contents you have prepared with a clear message.",
+    exercise: { id: "stage-one-file", label: "Stage your file" },
+    illustration: { line: "git add notes.txt", value: "index", notes: ["Choose the files.", "Prepare the contents."] },
+  },
+  sections: gitStagingSections,
+  sources: [{ title: "Git · Adding file contents", url: "https://git-scm.com/docs/git-add" }],
 }];

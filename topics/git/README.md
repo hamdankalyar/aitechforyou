@@ -1,13 +1,14 @@
 # Git course authoring
 
 - Publish one rebuilt lesson at a time, after the user approves the preceding lesson.
-- Repository and Status are published in the rebuild so far.
-- Staging is next; do not publish it or later lessons without confirmation.
+- Repository, Status, and Staging are implemented in the rebuild so far.
+- Commit is next; do not add it or later lessons without confirmation.
 - Follow the topic order in the Notion export under `references/git/`.
 - Use source notes as background material; never mention Notion or the notebook on learner-facing pages.
 - The Repository source is the topic index at `references/git/Git/Repository 3aa74eaee48c8042acb5f7997285e7ca.html`.
 - Its child topics are Status, Staging, Commit, and Git log, in that order.
 - The Status source is `references/git/Git/Repository/Status 3aa74eaee48c80018f50f40b51176813.html`.
+- The Staging source is `references/git/Git/Repository/Stagging 3aa74eaee48c8015ac12c2ef4c0a846d.html`.
 - Status teaches how to read the report; staging and commit commands belong to their own lessons.
 - Internals follows Repository, starting with Different Hashes and Git Plumbing.
 - Supplement missing beginner setup with official Git documentation.
@@ -19,4 +20,6 @@
 - Give each test question exactly one correct answer and explain every option.
 - Register published articles in `content/git-course-articles.ts` and their order in `content/git-course.ts`.
 - Keep retired course URLs out of the published catalog and sitemap; redirect them while the course is rebuilt.
-- Run `npm run typecheck` and `node topics/git/scripts/check-git-course.mjs http://localhost:3000` after changes.
+- Run `npm run typecheck` and `node topics/git/scripts/check-git-course.mjs --offline` after changes.
+- Do not start a local site for verification; pushing main deploys to `https://aitechforyou.com`.
+- After an authorized push, page checks can use `node topics/git/scripts/check-git-course.mjs https://aitechforyou.com`.

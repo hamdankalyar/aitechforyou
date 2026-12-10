@@ -6,6 +6,7 @@ export const gitCourseGroups = [
   { id: "repository", title: "Repository", lessons: [
     { href: "/articles/git-repository" },
     { href: "/articles/git-status" },
+    { href: "/articles/git-staging" },
   ] },
 ];
 

@@ -97,7 +97,7 @@ export const gitCourseRedirects = [
   },
   {
     "source": "/learn/git/stage-a-file",
-    "destination": "/courses/git",
+    "destination": "/articles/git-staging",
     "permanent": false
   },
   {
