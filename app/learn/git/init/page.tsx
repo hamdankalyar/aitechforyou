@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CommandBlock } from "@/components/articles/command-block";
 import { GitLessonOutline } from "@/topics/git/components/git-lesson-outline";
+import { GitCourseProgress } from "@/topics/git/components/git-course-progress";
 import { ArrowRight } from "@/components/icons";
 import { gitInitLesson, gitSetupLesson } from "@/topics/git/content/git-learning";
-import { gitStageLesson } from "@/topics/git/content/git-short-lessons";
 import { JsonLd, breadcrumbSchema, lessonSchema } from "@/lib/seo";
 import "../../../articles/article-learning.css";
 import "@/topics/git/git-learning.css";
@@ -15,8 +15,8 @@ export const metadata: Metadata = { title: gitInitLesson.title, description, alt
 export default function GitInitLesson() {
   return <main id="main" className="git-learning git-lesson learning-article shell">
     <JsonLd data={lessonSchema({ title: gitInitLesson.title, description, path: gitInitLesson.href })} />
-    <JsonLd data={breadcrumbSchema([{ name: "Learn Git", path: "/learn/git" }, { name: gitInitLesson.title, path: gitInitLesson.href }])} />
-    <Link className="git-back" href="/learn/git">← Git lessons & guides</Link>
+    <JsonLd data={breadcrumbSchema([{ name: "Git course", path: "/courses/git" }, { name: gitInitLesson.title, path: gitInitLesson.href }])} />
+    <Link className="git-back" href="/courses/git">← Git course</Link>
     <div className="git-lesson-grid">
       <aside className="git-lesson-sidebar"><div className="git-desktop-outline"><GitLessonOutline current={gitInitLesson.href} /></div><details className="git-mobile-outline"><summary>Lesson outline</summary><GitLessonOutline current={gitInitLesson.href} /></details></aside>
       <article className="git-lesson-content">
@@ -28,7 +28,7 @@ export default function GitInitLesson() {
         <section className="git-completion"><div className="git-label">You’re done when</div><h2>Git recognizes your empty project.</h2><p>You see <strong>On branch main</strong> and <strong>No commits yet</strong>. Keep the practice folder for the next lesson.</p></section>
         <aside className="git-deeper"><span className="git-label">Optional · Go deeper</span><h2>How do you record the first version?</h2><p>Explore working files, staging, and commits. Try an example that shows exactly which contents Git records.</p><Link href="/articles/from-edited-file-to-first-commit">Read the first-commit guide <ArrowRight size={18} /></Link></aside>
         <p>Command reference: <a href="https://git-scm.com/docs/git-init">git init</a> · <a href="https://git-scm.com/docs/git-status">git status</a></p>
-        <footer className="git-lesson-next"><Link href={gitSetupLesson.href}>← Previous: Set your name and email</Link><div className="git-label">Next lesson</div><h2>{gitStageLesson.title}</h2><p>{gitStageLesson.description}</p><Link href={gitStageLesson.href}>Continue learning <ArrowRight size={18} /></Link></footer>
+        <GitCourseProgress href={gitInitLesson.href} />
       </article>
     </div>
   </main>;

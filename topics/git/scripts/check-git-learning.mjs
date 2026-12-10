@@ -8,17 +8,17 @@ async function page(path) {
   return response.text();
 }
 const hub = await page("/learn/git");
-assert.match(hub, /Git Reference/);
+assert.match(hub, /Git Command Reference/);
 assert.match(hub, /Git Config/);
 assert.doesNotMatch(hub, /Planned/);
 assert.doesNotMatch(hub, /Available now|You’re here/);
-assert.match(hub, /href="\/learn\/git\?view=guides"/);
-assert.match(hub, /Getting started lessons/);
+assert.match(hub, /href="\/courses\/git"/);
+assert.doesNotMatch(hub, /class="git-navigation"|>Course notes<|>Guides</);
 assert.doesNotMatch(hub, /8 lessons available/);
 const guidesHub = await page("/learn/git?view=guides");
-assert.match(guidesHub, /<h1>Git Guides<\/h1>/);
+assert.match(guidesHub, /Start the course/);
 assert.match(guidesHub, /href="\/articles\/git-config-identity-and-overrides"/);
-for (const path of ["what-git-remembers", "install", "stage-a-file", "first-commit", "commit-again", "read-history"]) assert.match(hub, new RegExp(`href="/learn/git/${path}"`));
+for (const path of ["what-git-remembers", "install", "configure", "init", "stage-a-file", "first-commit", "commit-again", "read-history"]) assert.match(guidesHub, new RegExp(`href="/learn/git/${path}"`));
 for (const [query, expected] of [
   ["set email", "/learn/git/configure"],
   ["GIT CONFIG", "/learn/git/configure"],
@@ -62,19 +62,19 @@ assert.match(initLesson, /git init --initial-branch=main/);
 assert.match(initLesson, /No commits yet/);
 assert.match(initLesson, /href="\/learn\/git\/configure"/);
 assert.match(initLesson, /href="\/articles\/from-edited-file-to-first-commit"/);
-assert.match(initLesson, /href="\/learn\/git\/stage-a-file"/);
+assert.match(initLesson, /href="\/articles\/git-repository"/);
 for (const [path, expectedText, nextPath] of [
   ["/learn/git/what-git-remembers", "Saving today does not erase yesterday", "/learn/git/install"],
-  ["/learn/git/install", "git --version", "/learn/git/configure"],
+  ["/learn/git/install", "git --version", "/articles/git-config-identity-and-overrides"],
   ["/learn/git/stage-a-file", "A  reading-list.md", "/learn/git/first-commit"],
   ["/learn/git/first-commit", "Start the reading list", "/learn/git/commit-again"],
-  ["/learn/git/commit-again", "Add The Hobbit", "/learn/git/read-history"],
-  ["/learn/git/read-history", "git diff HEAD~1 HEAD", "/learn/git"],
+  ["/learn/git/commit-again", "Add The Hobbit", "/articles/git-status-diff-and-log"],
+  ["/learn/git/read-history", "git diff HEAD~1 HEAD", "/articles/teach-git-what-to-ignore"],
 ]) {
   const html = await page(path);
   assert.match(html, new RegExp(expectedText.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   assert.match(html, new RegExp(`href="${nextPath}"`));
-  assert.match(html, /aria-current="page"/);
+  assert.match(html, /aria-current="(?:page|step)"/);
   assert.equal((html.match(/<small>You’re here<\/small>/g) ?? []).length, 2, `${path} desktop and mobile outlines`);
   assert.doesNotMatch(html, /Available now/);
 }
@@ -82,19 +82,19 @@ const commitGuide = await page("/articles/from-edited-file-to-first-commit");
 assert.match(commitGuide, /id="try-the-commit"/);
 assert.match(commitGuide, /Read the example without interacting/);
 assert.match(commitGuide, /href="\/learn\/git\/init"/);
-assert.match(commitGuide, /href="\/articles\/git-is-a-time-machine"/);
+assert.match(commitGuide, /href="\/articles\/git-repository"/);
 assert.match(commitGuide, /href="\/articles\/git-status-diff-and-log"/);
 const inspectionGuide = await page("/articles/git-status-diff-and-log");
 assert.match(inspectionGuide, /id="try-the-inspector"/);
 assert.match(inspectionGuide, /Git inspection practice example/);
 assert.match(inspectionGuide, /Read the example without interacting/);
 assert.match(inspectionGuide, /href="\/articles\/from-edited-file-to-first-commit"/);
-assert.match(inspectionGuide, /href="\/articles\/git-config-identity-and-overrides"/);
+assert.match(inspectionGuide, /href="\/articles\/teach-git-what-to-ignore"/);
 assert.match(inspectionGuide, /href="\/learn\/git\/inspect"/);
 assert.match(inspectionGuide, /Need the commands\?/);
 for (const slug of ["commit-again", "read-history"]) assert.match(await page(`/learn/git/${slug}`), /href="\/articles\/git-status-diff-and-log"/);
 const firstGuide = await page("/articles/git-is-a-time-machine");
-assert.match(firstGuide, /href="\/articles\/from-edited-file-to-first-commit"/);
+assert.match(firstGuide, /href="\/learn\/git\/install"/);
 const guide = await page("/articles/git-config-identity-and-overrides");
 assert.match(guide, /href="\/learn\/git\/configure"/);
 assert.match(guide, /id="follow-the-value"/);

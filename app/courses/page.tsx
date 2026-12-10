@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "@/components/icons";
 import { articles, courses } from "@/lib/articles";
-import { publishedGitLessons } from "@/topics/git/content/git-learning";
+import { getGitCourseLessons } from "@/topics/git/content/git-course";
+import { gitLessons } from "@/topics/git/content/git-learning";
 
 export const metadata: Metadata = { title: "Courses", description: "Explore courses in Git, JavaScript, React Native, and AI, each built from mental models and interactive examples.", alternates: { canonical: "/courses" } };
 
@@ -20,7 +21,7 @@ export default function CoursesPage() {
             <span>{topic.index}</span>
             <h2>{topic.name}</h2>
             <p>{topic.description}</p>
-            <small>{topic.name === "Git" ? `${publishedGitLessons.length} lessons · ` : ""}{articles.filter((article) => article.topic === topic.name).length} {topic.name === "Git" ? "guides" : "articles"}</small>
+            <small>{topic.name === "Git" ? `${getGitCourseLessons(articles, gitLessons).length} lessons` : `${articles.filter(article => article.topic === topic.name).length} articles`}</small>
             <ArrowRight size={28} />
           </Link>
         ))}

@@ -1,5 +1,18 @@
 .git-learning { padding-block: 38px 100px; }
 .git-back { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 24px; font-size: 13px; color: var(--muted); }
+.git-resource-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-block: 12px; font-size: 13px; color: var(--muted); }
+.git-resource-links a { display: inline-flex; align-items: center; min-height: 44px; }
+.git-course-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 32px; margin-top: 28px; }
+.git-course-actions .text-link { font-size: 14px; color: var(--muted); }
+.git-course-card { display: flex; flex-direction: column; padding: 28px; border: 1px solid var(--border); border-top: 3px solid var(--coral); border-radius: 8px; background: var(--white); min-width: 0; }
+.git-course-card h3 { margin: 16px 0 12px; font: 600 26px/1.2 var(--font-display); letter-spacing: -.025em; }
+.git-course-card h3 a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.git-course-card > p { margin: 0 0 24px; font-size: 15px; line-height: 1.65; color: var(--muted); }
+.git-course-open { margin-top: auto; min-height: 44px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 600; }
+.git-course-practice { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 13px; }
+.git-course-practice summary { cursor: pointer; min-height: 36px; }
+.git-course-practice ul { padding-left: 18px; margin: 6px 0 0; }
+.git-course-practice a { display: inline-block; padding-block: 8px; text-decoration: underline; text-underline-offset: 3px; }
 .git-learning a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .git-label { font-size: 11px; font-weight: 650; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
 .git-hub-hero { max-width: 850px; padding-bottom: 36px; }
@@ -25,7 +38,7 @@
 .git-outline li > a, .git-outline li > div { display: flex; gap: 13px; padding: 13px 12px; margin-inline: -12px; font-size: 13px; line-height: 1.5; border-radius: 6px; }
 .git-outline li > div { color: var(--muted); }
 .git-outline li > a { border: 1px solid transparent; }
-.git-outline a[aria-current="page"] { background: var(--white); border-color: var(--border); border-left: 3px solid var(--coral); }
+.git-outline a[aria-current="page"], .git-outline a[aria-current="step"] { background: var(--white); border-color: var(--border); border-left: 3px solid var(--coral); }
 .git-step { font: 500 11px/1.9 var(--font-body); color: var(--muted); }
 .git-outline small { display: block; font-size: 10px; margin-top: 5px; color: var(--muted); }
 .git-catalog { min-width: 0; }

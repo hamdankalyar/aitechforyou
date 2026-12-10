@@ -10,7 +10,9 @@ import { ActiveSection } from "@/components/articles/active-section";
 import { PythonOutline } from "@/topics/python/components/python-outline";
 import { CodeRunner } from "@/topics/javascript/components/code-runner";
 import { GitNavigation } from "@/topics/git/components/git-navigation";
+import { GitCourseProgress } from "@/topics/git/components/git-course-progress";
 import { gitReferences } from "@/topics/git/content/git-references";
+import { gitCourseTitle } from "@/topics/git/content/git-course";
 import "../article-learning.css";
 import "@/topics/javascript/javascript-learning.css";
 import "@/topics/git/git-learning.css";
@@ -37,8 +39,9 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   const article = getArticle((await params).slug);
   if (!article) notFound();
   const series = article.series;
+  const gitCourseNote = article.topic === "Git" && series?.title === gitCourseTitle;
   const courseNotes = article.topic === "AI for Everyone";
-  const learning = Boolean(series) || courseNotes;
+  const learning = Boolean(series) || courseNotes || article.topic === "Git";
   const python = article.topic === "Python";
   const parentArticle = python && article.parentSlug ? getArticle(article.parentSlug) : undefined;
   const heroCard = series && typeof series.illustration === "object" ? series.illustration : undefined;
@@ -46,7 +49,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   const topicSlug = article.topic.toLowerCase().replaceAll(" ", "-");
   const runnableCode = article.topic === "JavaScript";
   const categorizedCourse = article.topic === "JavaScript" || article.topic === "React Native" || article.topic === "Electron";
-  const topicGuidesHref = courseNotes ? `/courses/ai-for-everyone#module-${article.moduleNumber}` : python ? "/courses/python" : article.topic === "Git" ? "/learn/git?view=guides" : categorizedCourse ? `/courses/${topicSlug}#${article.category.toLowerCase().replaceAll(" ", "-")}` : `/articles?topic=${article.topic}`;
+  const topicGuidesHref = courseNotes ? `/courses/ai-for-everyone#module-${article.moduleNumber}` : python ? "/courses/python" : article.topic === "Git" ? "/courses/git" : categorizedCourse ? `/courses/${topicSlug}#${article.category.toLowerCase().replaceAll(" ", "-")}` : `/articles?topic=${article.topic}`;
   const quizSection = article.sections.find(section => section.blocks?.some(block => block.type === "quiz-mode"));
   const courseArticles = python || courseNotes ? articles.filter(candidate => candidate.topic === article.topic) : series ? articles.filter(candidate => candidate.series?.title === series.title && (!categorizedCourse || candidate.category === article.category)).sort((a, b) => a.series!.order - b.series!.order) : [];
   const seriesIndex = courseArticles.findIndex(candidate => candidate.slug === article.slug);
@@ -62,16 +65,16 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     <main id="main" className={`article-page topic-${topicSlug} ${learning || python ? "learning-article" : ""}`}>
       <JsonLd data={articleSchema(article)} />
       <JsonLd data={breadcrumbSchema([{ name: "Articles", path: "/articles" }, { name: article.title, path: `/articles/${article.slug}` }])} />
-      {article.topic === "Git" && <div className="shell git-article-navigation"><GitNavigation current="guides" /></div>}
+      {article.topic === "Git" && <div className="shell git-article-navigation"><GitNavigation current="course" /></div>}
       <header className={`article-hero ${article.accent}`}>
         <div className="shell article-hero-grid">
           <div>
-            <Link className="back-link" href={parentArticle ? `/articles/${parentArticle.slug}` : learning || python ? topicGuidesHref : "/articles"}>← {parentArticle ? parentArticle.title : courseNotes ? `AI for Everyone · Module ${article.moduleNumber}` : python ? "Python FM" : categorizedCourse ? `${article.topic} course · ${article.category}` : learning ? `All ${article.topic} guides` : "All articles"}</Link>
-            {article.series && <div className="series-eyebrow"><span className="series-dot" />{article.topic} Guide<span>{article.series.title}</span></div>}
+            {article.topic !== "Git" && <Link className="back-link" href={parentArticle ? `/articles/${parentArticle.slug}` : learning || python ? topicGuidesHref : "/articles"}>← {parentArticle ? parentArticle.title : courseNotes ? `AI for Everyone · Module ${article.moduleNumber}` : python ? "Python FM" : categorizedCourse ? `${article.topic} course · ${article.category}` : learning ? `All ${article.topic} guides` : "All articles"}</Link>}
+            {article.series && <div className="series-eyebrow"><span className="series-dot" />{article.topic} {article.topic === "Git" ? "Lesson" : "Guide"}<span>{article.topic === "Git" ? gitCourseTitle : article.series.title}</span></div>}
             <div className="article-meta"><span>{article.topic}</span><time dateTime={isoDate(article.date)}>{article.date}</time>{article.readTime && <span>{article.readTime}</span>}</div>
             <h1>{article.title}</h1>
             {article.excerpt && <p>{article.excerpt}</p>}
-            {article.series && <div className="learning-hero-actions"><a href={`#${article.series.exercise.id}`} className="button dark">{article.series.exercise.label} <ArrowRight /></a><span>{article.series.practiceTime}</span>{quizSection?.id && quizSection.id !== article.series.exercise.id && <a className="text-link" href={`#${quizSection.id}`}>Lecture quiz <ArrowRight size={18} /></a>}</div>}
+            {article.series && <div className="learning-hero-actions"><a href={`#${article.series.exercise.id}`} className="button dark">{article.series.exercise.label} <ArrowRight /></a><span>{article.series.practiceTime}</span>{quizSection?.id && quizSection.id !== article.series.exercise.id && <a className="text-link" href={`#${quizSection.id}`}>{gitCourseNote ? "Short test" : "Lecture quiz"} <ArrowRight size={18} /></a>}</div>}
             {courseNotes && <a className="text-link" href={article.lectureUrl}>Andrew Ng · Lecture and transcript on Coursera ↗</a>}
             {article.shortLesson && <div className="short-lesson-link"><span>{gitReferences.some(reference => reference.href === article.shortLesson?.href) ? "Need the commands?" : "Prefer a short lesson?"}</span><Link href={article.shortLesson.href}>{gitReferences.some(reference => reference.href === article.shortLesson?.href) ? `${article.shortLesson.title} reference` : `Short lesson: ${article.shortLesson.title}`} <ArrowRight size={16} /></Link></div>}
           </div>
@@ -93,9 +96,9 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           {python && <PythonOutline parentSlug={article.slug} />}
           {article.sources && <div className="article-sources"><span className="learning-kicker">Further reading · {article.topic} sources</span><ul>{article.sources.map(source => <li key={source.url}><a href={source.url}>{source.title} ↗</a></li>)}</ul></div>}
           {flashcards.map((block, index) => <ArticleBlock block={block} key={index} />)}
-          {learning || python ? <nav className="series-navigation" aria-label={`${article.topic} course navigation`}>
+          {article.topic === "Git" ? <GitCourseProgress href={`/articles/${article.slug}`} /> : learning || python ? <nav className="series-navigation" aria-label={`${article.topic} course navigation`}>
             {previousArticle && <Link className="series-nav-card series-previous" href={`/articles/${previousArticle.slug}`}><span>← Previous article</span><strong>{previousArticle.title}</strong></Link>}
-            <Link className="series-nav-card series-course" href={topicGuidesHref}><span>Course</span><strong>{courseNotes ? article.topic : python ? "Python FM" : article.topic === "Git" ? "Git guides" : `${article.topic} course`}</strong></Link>
+            <Link className="series-nav-card series-course" href={topicGuidesHref}><span>Course</span><strong>{courseNotes ? article.topic : python ? "Python FM" : `${article.topic} course`}</strong></Link>
             {nextArticle ? <Link className="series-nav-card series-next" href={`/articles/${nextArticle.slug}`}><span>Next article →</span><strong>{nextArticle.title}</strong></Link> : article.series ? <div className="series-nav-card series-next is-disabled" aria-disabled="true"><span>Next article · In preparation</span><strong>{article.series.nextTitle}</strong></div> : null}
           </nav> : <div className="article-end">
             <span>Keep learning</span>

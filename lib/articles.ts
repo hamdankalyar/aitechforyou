@@ -65,6 +65,8 @@ import { gitRemoteSections } from "@/topics/git/content/git-remote-article";
 import { gitPushSections } from "@/topics/git/content/git-push-article";
 import { gitForkSections } from "@/topics/git/content/git-fork-article";
 import { gitStashSections } from "@/topics/git/content/git-stash-article";
+import { gitRepositorySections } from "@/topics/git/content/git-repository-article";
+import { gitCourseTitle } from "@/topics/git/content/git-course";
 import { aiForEveryoneArticles } from "@/topics/ai/content/ai-for-everyone";
 import { aiGenerativeAgenticSections } from "@/topics/ai/content/ai-generative-agentic-guide";
 import { electronIntroductionSections } from "@/topics/electron/content/electron-introduction-article";
@@ -1833,13 +1835,40 @@ export const articles: Article[] = [
   },
   ...pythonArticles,
   ...aiForEveryoneArticles,
+  {
+    slug: "git-repository",
+    title: "Repository",
+    excerpt: "Understand a repository, create a practice folder, and read the state of your first file.",
+    topic: "Git",
+    date: "Dec 10, 2026",
+    readTime: "5 min read",
+    accent: "coral",
+    number: "01",
+    series: {
+      title: gitCourseTitle,
+      order: 1,
+      hideSectionNumbers: true,
+      practiceTime: "5 flashcards · 3 test questions",
+      nextTitle: "Configuration and identity",
+      nextDescription: "Set the identity Git attaches to your commits.",
+      exercise: { id: "create-repository", label: "Try the example" },
+      illustration: { line: "git init", value: "repo", notes: ["Start a project.", "Record its history."] },
+    },
+    sections: gitRepositorySections,
+    sources: [
+      { title: "Git notebook · Repository", url: "https://dynamic-birch-29e.notion.site/Repository-3aa74eaee48c8042acb5f7997285e7ca" },
+      { title: "Git notebook · Status", url: "https://dynamic-birch-29e.notion.site/Status-3aa74eaee48c80018f50f40b51176813" },
+      { title: "Git · init", url: "https://git-scm.com/docs/git-init" },
+      { title: "Git · status", url: "https://git-scm.com/docs/git-status" },
+    ],
+  },
 ];
 
 export const courses = [
   {
     name: "Git",
-    href: "/learn/git",
-    description: "Version control explained through timelines, stories, and real mistakes.",
+    href: "/courses/git",
+    description: "Learn Git topic by topic with keynotes, examples, flashcards, and short tests.",
     index: "01",
     className: "coral",
   },

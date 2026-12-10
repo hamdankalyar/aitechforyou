@@ -20,6 +20,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/articles", 0.9, "weekly"),
     page("/learn/git", 0.9, "weekly"),
     page("/courses", 0.6),
+    page("/courses/git", 0.9, "weekly"),
     page("/courses/javascript", 0.9, "weekly"),
     page("/courses/react-native", 0.9, "weekly"),
     page("/courses/electron", 0.9, "weekly"),
