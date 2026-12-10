@@ -66,6 +66,7 @@ import { gitPushSections } from "@/topics/git/content/git-push-article";
 import { gitForkSections } from "@/topics/git/content/git-fork-article";
 import { gitStashSections } from "@/topics/git/content/git-stash-article";
 import { gitRepositorySections } from "@/topics/git/content/git-repository-article";
+import { gitLogSections } from "@/topics/git/content/git-log-article";
 import { gitCourseTitle } from "@/topics/git/content/git-course";
 import { aiForEveryoneArticles } from "@/topics/ai/content/ai-for-everyone";
 import { aiGenerativeAgenticSections } from "@/topics/ai/content/ai-generative-agentic-guide";
@@ -718,8 +719,8 @@ export const articles: Article[] = [
     shortLesson: gitInitLesson,
     series: {
       title: gitCourseTitle, order: 5, hideSectionNumbers: true, practiceTime: "5 flashcards · 3 test questions",
-      nextTitle: "Read what Git is telling you",
-      nextDescription: "Use status, diff, and log to ask different questions about your current work and recorded history.",
+      nextTitle: "Git log",
+      nextDescription: "Read the commit history you just created.",
       exercise: { id: "try-the-commit", label: "Try staging and committing" }, illustration: "staging",
     },
     sections: firstCommitSections,
@@ -1860,6 +1861,31 @@ export const articles: Article[] = [
       { title: "Git notebook · Status", url: "https://dynamic-birch-29e.notion.site/Status-3aa74eaee48c80018f50f40b51176813" },
       { title: "Git · init", url: "https://git-scm.com/docs/git-init" },
       { title: "Git · status", url: "https://git-scm.com/docs/git-status" },
+    ],
+  },
+  {
+    slug: "git-log",
+    title: "Git log",
+    excerpt: "Read commit details, recognize short hashes, and scan your recorded history.",
+    topic: "Git",
+    date: "Dec 10, 2026",
+    readTime: "4 min read",
+    accent: "coral",
+    number: "06",
+    series: {
+      title: gitCourseTitle,
+      order: 6,
+      hideSectionNumbers: true,
+      practiceTime: "5 flashcards · 3 test questions",
+      nextTitle: "Teach Git what to ignore",
+      nextDescription: "Choose which untracked files Git should leave out of its usual reports.",
+      exercise: { id: "try-the-log", label: "Read your history" },
+      illustration: { line: "git log --oneline", value: "history", notes: ["Read a commit.", "Find its message."] },
+    },
+    sections: gitLogSections,
+    sources: [
+      { title: "Git notebook · Git log", url: "https://dynamic-birch-29e.notion.site/Git-log-3aa74eaee48c80a59895fb170460c86e" },
+      { title: "Git · log", url: "https://git-scm.com/docs/git-log" },
     ],
   },
 ];

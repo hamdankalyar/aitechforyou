@@ -12,7 +12,7 @@ export const gitCourseGroups = [
   ] },
   { id: "recording-changes", title: "Recording changes", lessons: [
     { href: "/articles/from-edited-file-to-first-commit", practice: ["/learn/git/stage-a-file", "/learn/git/first-commit", "/learn/git/commit-again"] },
-    { href: "/articles/git-status-diff-and-log", practice: ["/learn/git/read-history"] },
+    { href: "/articles/git-log", practice: ["/learn/git/read-history", "/articles/git-status-diff-and-log"] },
     { href: "/articles/teach-git-what-to-ignore", practice: [] },
   ] },
   { id: "branches-and-merging", title: "Branches and merging", lessons: [
