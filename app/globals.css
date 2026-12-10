@@ -169,8 +169,7 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .course-section-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
 .course-section-heading h2 { margin: 0; font: 600 clamp(32px, 5vw, 48px)/1.1 var(--font-display); letter-spacing: -.04em; }
 .course-section-heading > span, .course-empty { color: var(--muted); }
-.course-subsection { scroll-margin-top: 110px; margin-top: 32px; }
-.course-subsection > h3 { margin: 0 0 24px; font: 600 clamp(24px, 3vw, 32px)/1.2 var(--font-display); letter-spacing: -.03em; }
+.course-section .article-card[id] { scroll-margin-top: 110px; }
 .course-empty { padding: 24px; border: 1px dashed var(--border); background: var(--white); }
 
 .article-hero { padding: 70px 0 80px; color: var(--ink); border-bottom: 2px solid var(--ink); }

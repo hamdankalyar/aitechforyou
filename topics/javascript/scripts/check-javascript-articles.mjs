@@ -17,6 +17,12 @@ import { javascriptImmutableMutableSections } from "../content/javascript-immuta
 import { javascriptFunctionsSections } from "../content/javascript-functions-article.ts";
 import { javascriptPrinciplesSections } from "../content/javascript-principles-article.ts";
 import { javascriptGeneralizingFunctionsSections } from "../content/javascript-generalizing-functions-article.ts";
+import { javascriptClassesPrototypesSections } from "../content/javascript-classes-prototypes-article.ts";
+import { javascriptAsyncEventLoopSections } from "../content/javascript-asynchronous-event-loop-article.ts";
+import { javascriptTypeCoercionSections } from "../content/javascript-type-coercion-metaprogramming-article.ts";
+import { javascriptClosureSections } from "../content/javascript-closure-article.ts";
+import { closureSource, closureSteps } from "../content/javascript-closure-trace.ts";
+import { counterInsideSource, counterInsideSteps, counterReturnedSource, counterReturnedSteps } from "../content/javascript-closure-counter-trace.ts";
 import { callStackSteps, principlesSource, principlesSteps } from "../content/javascript-principles-trace.ts";
 import { callbackArraySource, callbackArraySteps } from "../content/javascript-callback-array-trace.ts";
 import { copyArraySource, copyArraySteps } from "../content/javascript-copy-array-trace.ts";
@@ -64,6 +70,10 @@ const articles = {
   "javascript-modules": javascriptModulesSections,
   "javascript-principles": javascriptPrinciplesSections,
   "javascript-generalizing-functions": javascriptGeneralizingFunctionsSections,
+  "javascript-closure": javascriptClosureSections,
+  "javascript-type-coercion-metaprogramming": javascriptTypeCoercionSections,
+  "javascript-asynchronous-event-loop": javascriptAsyncEventLoopSections,
+  "javascript-classes-prototypes": javascriptClassesPrototypesSections,
 };
 const allSections = Object.values(articles).flat();
 
@@ -86,6 +96,55 @@ for (const states of Object.values(variablesExamples)) {
 }
 // Expected console output per article and section id. `error` names an intended thrown error.
 const expected = {
+  "javascript-classes-prototypes": {
+    "prototype-chain": { output: ["green", "blue", "green"] },
+    "object-oriented-javascript": { output: ["7"] },
+    "create-objects": { output: ["Mira", "green", "undefined"] },
+    "object-factory": { output: ["Go Zara", "false"] },
+    "object-create": { output: ["5", "true"] },
+    "own-properties": { output: ["true", "false", "true"] },
+    "arrow-this": { examples: [{ output: ["Go Mira"] }, { output: ["Zara"] }, { output: ["true", "true"] }] },
+    "new-keyword": { examples: [{ output: ["visitor", "true", "true"] }], output: ["Mira", "true"] },
+    "refactor-user-creator": { output: ["5 4", "true"] },
+    "class-keyword": { output: ["Go Zara", "false"] },
+    "public-static": { output: ["5", "undefined"] },
+    "public-instance": { examples: [{ output: ["waiting", "confirmed"] }], output: ["helper", "0"] },
+    "private-instance": { output: ["1"] },
+    "private-static": { examples: [{ output: ["full"] }], output: ["2"] },
+  },
+  "javascript-asynchronous-event-loop": {
+    "promise-states": { output: ["check stock", "leave counter", "sold out"], browserOnly: true },
+    "event-loop": { output: ["seal box", "print label", "collect parcel"], browserOnly: true },
+    "browser-apis": { output: ["still here"], browserOnly: true },
+    "sync-review": { output: ["mint", "packed"] },
+    "async-overview": { output: ["timer set", "bell"], browserOnly: true },
+    "callback-queue": { output: ["sealed"], browserOnly: true },
+    "fetch": { output: ["mint tea"], browserOnly: true },
+    "deferred-handlers": { examples: [{ output: ["order saved", "MINT"], browserOnly: true }, { output: ["empty shelf", "order cancelled"], browserOnly: true }] },
+    "timer-and-fetch": { output: ["requested", "response", "timer"], browserOnly: true },
+    "microtask-queue": { output: ["script", "promise", "timer"], browserOnly: true },
+    "microtask-questions": { examples: [{ output: ["TimeoutError"], browserOnly: true }, { output: ["menu"], browserOnly: true }], output: ["read", "reply", "archive"], browserOnly: true },
+  },
+  "javascript-type-coercion-metaprogramming": {
+    "form-input": { examples: [{ output: ["121", "13", "true"] }, { output: ["missing", "0", "invalid"] }] },
+    "math-operators": { examples: [{ output: ["122", "14"] }], output: ["54", "234", "20", "24"] },
+    "to-boolean": { examples: [{ output: ["true", "true", "false", "true"] }], output: ["true", "true", "false"] },
+    "coercion-rules": { examples: [{ output: ["1", "0", "0", "NaN", "number"] }], output: ["false", "true", "true", "false"] },
+    "stack-and-heap": { examples: [{ output: ["false", "false", "true"] }], output: ["3", "9"] },
+    "date-objects": { examples: [{ output: ["East", "1000"] }], output: ["2000", "0"] },
+    "to-primitive": { output: ["5", "5 seats"] },
+    "implement-to-primitive": { examples: [{ output: ["false", "true"] }], output: ["5", "five credits", "7"] },
+    "symbols": { examples: [{ output: ["fragile", "undefined"] }, { output: ["Park", "Museum"] }] },
+  },
+  "javascript-closure": {
+    "why-closure-matters": { examples: [{ output: ["receipt"] }, { output: ["calculating", "16 16"] }, { output: ["Menu draft", "Menu final", "true"] }] },
+    "multiple-closures-questions": { output: ["5", "0"] },
+    "multiple-closures": { output: ["1", "2", "1"] },
+    "closure-scope": { output: ["Shelf Mint"] },
+    "function-scope-questions": { output: ["green"] },
+    "closure-introduction": { output: ["draft", "ready"] },
+    "quick-check": { output: ["1", "2"] },
+  },
   "javascript-generalizing-functions": {
     "more-useful-array-methods": { output: ["1,2,1,2,2", "4", "2,2,2", "1,1"] },
     "more-array-methods": { output: ["1,3,6", "1,2,3 3,2,1 1,6,3 1,2,3"] },
@@ -393,6 +452,8 @@ const expected = {
   },
 };
 const expectedDetails = {
+  "Run the inside-call example": [{ output: ["1"] }],
+  "Why can't global code read counter?": [{ output: [], error: "ReferenceError" }],
   "Try the same thing with let": [{ output: [], error: "SyntaxError" }, { output: [], error: "ReferenceError" }],
 };
 const seenDetails = {};
@@ -459,6 +520,49 @@ assert.deepEqual(callStackSteps.map(step => step.stack), [
   ["multiplyBy2(10)", "global"], ["global"], [],
 ]);
 assert.equal(javascriptPrinciplesSections.find(section => section.id === "call-stack").paragraphs.length, 4);
+const closureProgram = execute("let factoryCalls = 0; let returnedFunction;\n" + closureSource.join("\n")
+  .replace("function createFunction() {", "function createFunction() { factoryCalls++;")
+  .replace("return multiplyBy2;", "returnedFunction = multiplyBy2; return multiplyBy2;"));
+assert.equal(closureProgram.error, null);
+assert.equal(runInContext("generatedFunc === returnedFunction", closureProgram.context), true, "returning preserves the function object's identity");
+assert.equal(runInContext("generatedFunc.name", closureProgram.context), "multiplyBy2", "storing the function under a new label keeps its name");
+assert.equal(runInContext("factoryCalls", closureProgram.context), 1, "calling generatedFunc does not call createFunction again");
+assert.equal(runInContext("result", closureProgram.context), closureSteps.at(-1).result);
+assert.equal(runInContext("typeof num", closureProgram.context), "undefined", "the returned function's parameter remains local");
+assert.equal(runInContext("typeof multiplyBy2", closureProgram.context), "undefined", "the inner function's label does not become global");
+assert.deepEqual(closureSteps.map(step => step.line), [null, 1, 8, 2, 5, 8, 9, 2, 3, 3, 9, null]);
+assert.deepEqual(closureSteps.slice(2, 6).map(step => step.outer), ["entered", "defined", "returning", "closed"]);
+assert.ok(closureSteps.slice(0, 5).every(step => !step.generated), "generatedFunc waits until the outer function returns");
+assert.ok(closureSteps.slice(5).every(step => step.generated), "the returned function remains in global memory");
+assert.deepEqual(closureSteps.slice(6, 11).map(step => step.inner), ["entered", "bound", "calculated", "returning", "closed"]);
+assert.ok(closureSteps.slice(6).every(step => step.outer === "closed"), "the outer call has already left the stack before the inner call");
+assert.ok(closureSteps.slice(0, 10).every(step => step.result === null), "result waits until the inner function returns");
+for (const [source, steps, updates, returned] of [
+  [counterInsideSource, counterInsideSteps, [1], false],
+  [counterReturnedSource, counterReturnedSteps, [1, 2], true],
+]) {
+  const program = execute("const snapshots = []; const results = []; let counter = 100;\n" + source.join("\n")
+    .replace("counter++;", "counter++; snapshots.push(counter);")
+    .replaceAll("newFunc();", "results.push(newFunc());"));
+  assert.equal(program.error, null);
+  assert.deepEqual(Array.from(runInContext("snapshots", program.context)), updates, "the supplied code updates the captured counter");
+  assert.equal(runInContext("counter", program.context), 100, "the inner function never updates the global counter");
+  assert.equal(runInContext("typeof add1", program.context), "undefined", "the add1 label stays local to outer");
+  assert.equal(steps.at(-1).counter, updates.at(-1));
+  assert.deepEqual(steps.flatMap(step => step.calls.includes("incremented") ? [step.counter] : []), updates, "the board matches the runtime counter updates");
+  assert.ok(steps.every(step => step.line === null || step.line >= 1 && step.line <= source.length));
+  const activeSteps = steps.filter(step => step.calls.some(stage => stage !== "waiting" && stage !== "closed"));
+  assert.ok(activeSteps.every(step => step.outer === (returned ? "closed" : "defined")), "outer is paused for the inside call and closed for returned calls");
+  assert.equal(activeSteps.filter(step => step.calls.includes("lookup-local")).length, updates.length);
+  assert.equal(activeSteps.filter(step => step.calls.includes("lookup-outer")).length, updates.length);
+  if (returned) {
+    assert.deepEqual(Array.from(runInContext("results", program.context)), [undefined, undefined], "add1 changes counter but returns undefined");
+    assert.equal(runInContext("newFunc.name", program.context), "add1");
+    runInContext("function callElsewhere() { let counter = 999; newFunc(); } callElsewhere();", program.context);
+    assert.deepEqual(Array.from(runInContext("snapshots", program.context)), [1, 2, 3], "a different caller's local counter cannot replace the captured counter");
+    assert.equal(runInContext("counter", program.context), 100);
+  }
+}
 const arrayProgram = execute("const snapshots = [];\n" + copyArraySource.join("\n")
   .replace("i < array.length", "(snapshots.push({ index: i, output: [...output] }), i < array.length)")
   .replace("output.push(array[i] * 2);", "output.push(array[i] * 2); snapshots.push({ index: i, output: [...output] });"));
@@ -541,11 +645,15 @@ if (process.argv[2]) {
   }
   const slugs = Object.keys(articles);
   const categoryLessons = {
-    Basic: slugs.filter(slug => !["javascript-symbol", "javascript-event-loop", "javascript-functions", "javascript-arrow-functions", "javascript-principles", "javascript-generalizing-functions"].includes(slug)),
+    Basic: slugs.filter(slug => !["javascript-symbol", "javascript-event-loop", "javascript-functions", "javascript-arrow-functions", "javascript-principles", "javascript-generalizing-functions", "javascript-closure", "javascript-type-coercion-metaprogramming", "javascript-asynchronous-event-loop", "javascript-classes-prototypes"].includes(slug)),
     Advanced: ["javascript-symbol", "javascript-event-loop"],
     Functions: ["javascript-functions", "javascript-arrow-functions"],
     "Principles of JavaScript": ["javascript-principles"],
     "Callbacks and higher order functions": ["javascript-generalizing-functions"],
+    Closure: ["javascript-closure"],
+    "Type Coercion & Metaprogramming": ["javascript-type-coercion-metaprogramming"],
+    "Asynchronous JavaScript & the Event Loop": ["javascript-asynchronous-event-loop"],
+    "Classes & Prototypes (OOP)": ["javascript-classes-prototypes"],
   };
   assert.match(await page("/articles/javascript-map-filter-reduce"), /class="snapshot-lab variables-lab reduce-lab"/, "the reduce stepper renders");
   const principlesLesson = await page("/articles/javascript-principles");
@@ -554,6 +662,15 @@ if (process.argv[2]) {
   assert.match(principlesLesson, /<div class="execution-board"><\/div>/, "the blackboard starts with no runtime panels");
   assert.match(principlesLesson, /Watch the stack change/, "the dedicated call stack walkthrough renders");
   assert.doesNotMatch(principlesLesson, /<dt>(num|multiplyBy2|output|newOutput|inputNumber|result)<\/dt>/, "the blackboard starts with no memory entries");
+  const closureLesson = await page("/articles/javascript-closure");
+  assert.doesNotMatch(closureLesson, /href="[^"]*javascript-hard-parts/);
+  assert.equal((await fetch(new URL("/articles/javascript-hard-parts", base))).status, 404);
+  assert.match(closureLesson, /Follow the returned function/, "the closure walkthrough renders");
+  assert.match(closureLesson, /closure.js/, "the supplied returned-function code renders");
+  assert.equal((closureLesson.match(/<div class="execution-board closure-board"><\/div>/g) ?? []).length, 3, "all three closure boards start empty like Principles");
+  for (const label of ["Call add1 inside outer", "Call add1 after outer returns", "closure-inside.js", "closure-returned.js"]) assert.ok(closureLesson.includes(label), `${label} renders`);
+  assert.doesNotMatch(closureLesson, /<dt>(createFunction|generatedFunc|multiplyBy2|num|result)<\/dt>/, "closure memory appears only as the trace advances");
+  assert.match(closureLesson, /href="#trace-the-code"/, "the hero links to the blackboard");
   const generalizingLesson = await page("/articles/javascript-generalizing-functions");
   assert.match(generalizingLesson, /Functions are values/, "the first-class functions explanation renders in the callback lesson");
   assert.match(generalizingLesson, /arrow-map.js/, "the arrow and map execution trace renders");
@@ -623,22 +740,21 @@ if (process.argv[2]) {
     const section = course.match(new RegExp(`<section[^>]*id="${id}"[^>]*>([\\s\\S]*?)</section>`))?.[1];
     assert.ok(section, `${category} section exists`);
     const listed = [...section.matchAll(/<h[34]><a href="\/articles\/([^"]+)"/g)].map(match => match[1]);
-    const expected = category === "Mental Model" ? [...categoryLessons["Principles of JavaScript"], ...categoryLessons["Callbacks and higher order functions"]] : categoryLessons[category] ?? [];
+    const expected = category === "Mental Model" ? [...categoryLessons["Principles of JavaScript"], ...categoryLessons["Callbacks and higher order functions"], ...categoryLessons.Closure, ...categoryLessons["Type Coercion & Metaprogramming"], ...categoryLessons["Asynchronous JavaScript & the Event Loop"], ...categoryLessons["Classes & Prototypes (OOP)"]] : categoryLessons[category] ?? [];
     assert.deepEqual(listed, expected, `${category} articles are separate and in lesson order`);
     if (category === "Mental Model") {
-      for (const group of ["Principles of JavaScript", "Callbacks and higher order functions"]) {
-        const groupId = group.toLowerCase().replaceAll(" ", "-");
-        const subgroup = section.match(new RegExp(`<div class="course-subsection" id="${groupId}">([\\s\\S]*?)(?=<div class="course-subsection"|$)`))?.[1];
-        assert.ok(subgroup, `${group} is inside Mental Model`);
-        assert.ok(subgroup.includes(`<h3>${group}</h3>`));
-        assert.deepEqual([...subgroup.matchAll(/<h4><a href="\/articles\/([^"]+)"/g)].map(match => match[1]), categoryLessons[group]);
+      assert.equal((section.match(/class="articles-grid"/g) ?? []).length, 1);
+      assert.doesNotMatch(section, /<h3>[^<]/, "chapter titles appear only inside the cards");
+      for (const group of ["Principles of JavaScript", "Callbacks and higher order functions", "Closure", "Type Coercion & Metaprogramming", "Asynchronous JavaScript & the Event Loop", "Classes & Prototypes (OOP)"]) {
+        const groupId = group.replaceAll("&", "&amp;").toLowerCase().replaceAll(" ", "-");
+        assert.ok(section.includes(`<article id="${groupId}"`), `the ${group} link targets its card`);
       }
     }
     if (!listed.length) assert.match(section, /No articles yet/);
     for (const articleSlug of listed) {
       const articlePage = await page(`/articles/${articleSlug}`);
       const articleCategory = Object.keys(categoryLessons).find(group => categoryLessons[group].includes(articleSlug));
-      const articleCategoryId = articleCategory.toLowerCase().replaceAll(" ", "-");
+      const articleCategoryId = articleCategory.replaceAll("&", "&amp;").toLowerCase().replaceAll(" ", "-");
       assert.ok(articlePage.includes(`href="/courses/javascript#${articleCategoryId}"`));
       assert.doesNotMatch(articlePage, /Lesson [0-9]+:/);
     }

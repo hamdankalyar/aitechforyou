@@ -13,6 +13,10 @@ import { javascriptImmutableMutableSections } from "@/topics/javascript/content/
 import { javascriptFunctionsSections } from "@/topics/javascript/content/javascript-functions-article";
 import { javascriptPrinciplesSections } from "@/topics/javascript/content/javascript-principles-article";
 import { javascriptGeneralizingFunctionsSections } from "@/topics/javascript/content/javascript-generalizing-functions-article";
+import { javascriptClassesPrototypesSections } from "@/topics/javascript/content/javascript-classes-prototypes-article";
+import { javascriptAsyncEventLoopSections } from "@/topics/javascript/content/javascript-asynchronous-event-loop-article";
+import { javascriptTypeCoercionSections } from "@/topics/javascript/content/javascript-type-coercion-metaprogramming-article";
+import { javascriptClosureSections } from "@/topics/javascript/content/javascript-closure-article";
 import { javascriptArrowFunctionsSections } from "@/topics/javascript/content/javascript-arrow-functions-article";
 import { javascriptScopeSections } from "@/topics/javascript/content/javascript-scope-article";
 import { javascriptEventsSections } from "@/topics/javascript/content/javascript-events-article";
@@ -61,11 +65,13 @@ import { gitRemoteSections } from "@/topics/git/content/git-remote-article";
 import { gitPushSections } from "@/topics/git/content/git-push-article";
 import { gitForkSections } from "@/topics/git/content/git-fork-article";
 import { gitStashSections } from "@/topics/git/content/git-stash-article";
+import { aiForEveryoneArticles } from "@/topics/ai/content/ai-for-everyone";
 import { aiGenerativeAgenticSections } from "@/topics/ai/content/ai-generative-agentic-guide";
 import { electronIntroductionSections } from "@/topics/electron/content/electron-introduction-article";
 import { electronProcessModelSections } from "@/topics/electron/content/electron-process-model-article";
 import { electronSmallestAppSections } from "@/topics/electron/content/electron-smallest-app-article";
 import { electronForgeFirstAppSections } from "@/topics/electron/content/electron-forge-first-app-article";
+import { pythonArticles } from "@/topics/python/content/python-articles";
 
 export type ArticleBlock =
   | { type: "variables-playground" }
@@ -77,7 +83,7 @@ export type ArticleBlock =
   | { type: "array-mutation-diagram" }
   | { type: "reduce-diagram" }
   | { type: "event-loop-trace" }
-  | { type: "execution-context-trace"; example?: "copy-array" | "callback-array" | "arrow-map" }
+  | { type: "execution-context-trace"; example?: "copy-array" | "callback-array" | "arrow-map" | "closure" | "closure-inside" | "closure-returned" }
   | { type: "call-stack-trace" }
   | { type: "package-manager-architecture" }
   | { type: "electron-runtime-diagram" }
@@ -99,6 +105,7 @@ export type ArticleBlock =
   | { type: "fork-playground" }
   | { type: "stash-playground" }
   | { type: "bullets"; items: { label: string; text: string }[] }
+  | { type: "link"; text: string; href: string }
   | { type: "table"; caption: string; columns: string[]; rows: string[][] }
   | { type: "details"; title: string; icon?: "info"; paragraphs: ArticleSection["paragraphs"]; sections?: Pick<ArticleSection, "heading" | "paragraphs">[]; code?: string; commands?: { command: string; explanation: string; output?: string }[] }
   | { type: "callout"; title: string; text: string }
@@ -122,7 +129,7 @@ export type ArticleSection = {
 };
 
 export const javascriptCategories = ["Basic", "Advanced", "Functions", "Mental Model", "Interviews", "Performance", "OOP"] as const;
-export const javascriptMentalModelCategories = ["Principles of JavaScript", "Callbacks and higher order functions"] as const;
+export const javascriptMentalModelCategories = ["Principles of JavaScript", "Callbacks and higher order functions", "Closure", "Type Coercion & Metaprogramming", "Asynchronous JavaScript & the Event Loop", "Classes & Prototypes (OOP)"] as const;
 export const reactNativeCategories = ["Basics", "Components", "Styling", "Navigation", "State", "Device", "Performance"] as const;
 export const electronCategories = ["Basics", "Processes", "Files", "Frameworks", "Desktop", "Native"] as const;
 
@@ -140,6 +147,7 @@ export type Article = {
     title: string;
     order: number;
     practiceTime: string;
+    hideSectionNumbers?: boolean;
     nextTitle: string;
     nextDescription: string;
     exercise: { id: string; label: string };
@@ -151,6 +159,8 @@ export type Article = {
   | { topic: "JavaScript"; category: Exclude<(typeof javascriptCategories)[number], "Mental Model"> | (typeof javascriptMentalModelCategories)[number] }
   | { topic: "React Native"; category: (typeof reactNativeCategories)[number] }
   | { topic: "Electron"; category: (typeof electronCategories)[number] }
+  | { topic: "AI for Everyone"; category?: never; moduleNumber: number; lectureUrl: string }
+  | { topic: "Python"; category?: never; parentSlug?: string }
   | { topic: "Git" | "AI"; category?: never }
 );
 
@@ -1621,6 +1631,88 @@ export const articles: Article[] = [
     sections: javascriptGeneralizingFunctionsSections,
   },
   {
+    slug: "javascript-closure",
+    title: "Closure",
+    excerpt: "See how returned functions keep access to local variables and remember live data between calls.",
+    topic: "JavaScript",
+    category: "Closure",
+    date: "Oct 14, 2026",
+    readTime: "10 min read",
+    accent: "yellow",
+    number: "68",
+    series: {
+      title: "JavaScript, made visible", order: 29, hideSectionNumbers: true, practiceTime: "3 min to explore",
+      nextTitle: "More closure lessons",
+      nextDescription: "More lessons are in preparation.",
+      exercise: { id: "trace-the-code", label: "Trace the returned function" },
+      illustration: { line: "generatedFunc(3)", value: "6", notes: ["Return a function.", "Call its saved code."] },
+    },
+    sections: javascriptClosureSections,
+    sources: [
+      { title: "MDN · Closures", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures" },
+    ],
+  },
+  {
+    slug: "javascript-type-coercion-metaprogramming",
+    title: "Type Coercion & Metaprogramming",
+    excerpt: "See why adding 1 to a form value can produce 121, then give an object its own conversion rules.",
+    topic: "JavaScript",
+    category: "Type Coercion & Metaprogramming",
+    date: "Dec 3, 2026",
+    readTime: "8 min read",
+    accent: "yellow",
+    number: "69",
+    series: {
+      title: "JavaScript, made visible", order: 30, practiceTime: "Flashcards after each topic",
+      hideSectionNumbers: true,
+      nextTitle: "More type coercion lessons",
+      nextDescription: "More lessons are in preparation.",
+      exercise: { id: "form-input", label: "Try a form value" },
+      illustration: { line: '"12" + 1', value: '"121"', notes: ["Start with text.", "Join the digits."] },
+    },
+    sections: javascriptTypeCoercionSections,
+  },
+  {
+    slug: "javascript-asynchronous-event-loop",
+    title: "Asynchronous JavaScript & the Event Loop",
+    excerpt: "Follow a timer and a fetch request through the browser to see when each callback gets to run.",
+    topic: "JavaScript",
+    category: "Asynchronous JavaScript & the Event Loop",
+    date: "Dec 3, 2026",
+    readTime: "8 min read",
+    accent: "yellow",
+    number: "70",
+    series: {
+      title: "JavaScript, made visible", order: 31, practiceTime: "Flashcards after each topic",
+      hideSectionNumbers: true,
+      nextTitle: "More asynchronous JavaScript lessons",
+      nextDescription: "More lessons are in preparation.",
+      exercise: { id: "microtask-queue", label: "Predict the output" },
+      illustration: { line: "queueMicrotask(report)", value: "report()", notes: ["Finish the script.", "Run the queued function."] },
+    },
+    sections: javascriptAsyncEventLoopSections,
+  },
+  {
+    slug: "javascript-classes-prototypes",
+    title: "Classes & Prototypes (OOP)",
+    excerpt: "Build a game player from an object literal up to a class with shared methods and private state.",
+    topic: "JavaScript",
+    category: "Classes & Prototypes (OOP)",
+    date: "Dec 3, 2026",
+    readTime: "10 min read",
+    accent: "yellow",
+    number: "71",
+    series: {
+      title: "JavaScript, made visible", order: 32, practiceTime: "Flashcards after each topic",
+      hideSectionNumbers: true,
+      nextTitle: "More classes and prototypes lessons",
+      nextDescription: "More lessons are in preparation.",
+      exercise: { id: "object-create", label: "Try a shared method" },
+      illustration: { line: "player.award()", value: "score", notes: ["Share the method.", "Keep each player's score."] },
+    },
+    sections: javascriptClassesPrototypesSections,
+  },
+  {
     slug: "electron-introduction",
     title: "Introduction to Electron",
     excerpt: "See how Electron joins Chromium and Node.js so web developers can build desktop apps, and meet the three apps this course builds.",
@@ -1739,6 +1831,8 @@ export const articles: Article[] = [
       { title: "MDN · Web Workers API", url: "https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API" },
     ],
   },
+  ...pythonArticles,
+  ...aiForEveryoneArticles,
 ];
 
 export const courses = [
@@ -1775,6 +1869,20 @@ export const courses = [
     href: "/courses/electron",
     description: "Build desktop apps with web skills: two processes, the file system, and the operating system.",
     index: "05",
+    className: "blue",
+  },
+  {
+    name: "Python",
+    href: "/courses/python",
+    description: "",
+    index: "06",
+    className: "yellow",
+  },
+  {
+    name: "AI for Everyone",
+    href: "/courses/ai-for-everyone",
+    description: "Study Andrew Ng’s course on machine learning, AI projects, and their effects on society.",
+    index: "07",
     className: "blue",
   },
 ];
