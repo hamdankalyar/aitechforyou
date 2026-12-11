@@ -4,6 +4,7 @@ import { gitRepositorySections } from "./git-repository-article";
 import { gitStatusSections } from "./git-status-article";
 import { gitStagingSections } from "./git-staging-article";
 import { gitCommitSections } from "./git-commit-article";
+import { gitLogSections } from "./git-log-article";
 
 function reviewSummary(sections: ArticleSection[]) {
   const blocks = sections.flatMap(section => section.blocks ?? []);
@@ -103,4 +104,25 @@ export const gitCourseArticles: Article[] = [{
     { title: "Git · Recording and amending commits", url: "https://git-scm.com/docs/git-commit" },
     { title: "Git book · Commit identity", url: "https://git-scm.com/book/en/v2/Getting-Started-First-Time-Git-Setup" },
   ],
+}, {
+  slug: "git-log",
+  title: "Git log",
+  excerpt: "Read commit entries, choose a compact view, and follow the labels and connections in history.",
+  topic: "Git",
+  date: "Dec 11, 2026",
+  readTime: "6 min read",
+  accent: "coral",
+  number: "05",
+  series: {
+    title: gitCourseTitle,
+    order: 5,
+    hideSectionNumbers: true,
+    practiceTime: reviewSummary(gitLogSections),
+    nextTitle: "Different Hashes",
+    nextDescription: "Explore which information affects a commit's identifier.",
+    exercise: { id: "try-it-yourself", label: "Read your history" },
+    illustration: { line: "git log --oneline", value: "history", notes: ["Find the change.", "Follow its past."] },
+  },
+  sections: gitLogSections,
+  sources: [{ title: "Git · Log reference", url: "https://git-scm.com/docs/git-log" }],
 }];

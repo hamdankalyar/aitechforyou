@@ -8,6 +8,7 @@ import { gitRepositorySections } from "../content/git-repository-article.ts";
 import { gitStatusSections } from "../content/git-status-article.ts";
 import { gitStagingSections } from "../content/git-staging-article.ts";
 import { gitCommitSections } from "../content/git-commit-article.ts";
+import { gitLogSections } from "../content/git-log-article.ts";
 import { gitCourseGroups } from "../content/git-course.ts";
 import { gitCourseRedirects } from "../content/git-course-redirects.ts";
 import ts from "typescript";
@@ -17,6 +18,7 @@ const lessonContent = [
   { slug: "git-status", title: "Status", sections: gitStatusSections },
   { slug: "git-staging", title: "Staging", sections: gitStagingSections },
   { slug: "git-commit", title: "Commit", sections: gitCommitSections },
+  { slug: "git-log", title: "Git log", sections: gitLogSections },
 ];
 for (const { sections } of lessonContent) {
   const ids = sections.map(section => section.id);
@@ -95,6 +97,30 @@ try {
   assert.equal(git("rev-parse", "HEAD^"), amendedCommit, "The second commit extends the amended history");
   assert.equal(git("show", "HEAD^:notes.txt"), threeLines);
   assert.equal(git("show", "HEAD:notes.txt"), fourLines);
+  // Read exactly the two-commit history used in the Git log lesson.
+  const latestCommit = git("rev-parse", "HEAD");
+  const currentBranch = git("branch", "--show-current");
+  const fullEntry = git("log", "-1");
+  assert.ok(fullEntry.includes(`commit ${latestCommit}`));
+  assert.match(fullEntry, /Author: Course Check <course@example\.test>/);
+  assert.match(fullEntry, /Date:\s+.+/);
+  assert.match(fullEntry, /Add a note about committing/);
+  assert.equal((fullEntry.match(/^commit /gm) ?? []).length, 1);
+  const compactRows = git("log", "--oneline", "--decorate=no", "-2").split("\n");
+  assert.deepEqual(compactRows.map(row => row.slice(row.indexOf(" ") + 1)), ["Add a note about committing", "Record initial Git practice notes"]);
+  assert.ok(latestCommit.startsWith(compactRows[0].split(" ")[0]));
+  assert.ok(amendedCommit.startsWith(compactRows[1].split(" ")[0]));
+  assert.ok(git("log", "--oneline", "--decorate", "-2").includes(`HEAD -> ${currentBranch}`));
+  assert.ok(git("log", "--oneline", "--decorate=full").includes(`HEAD -> refs/heads/${currentBranch}`));
+  assert.doesNotMatch(compactRows.join("\n"), /HEAD|refs\/heads/);
+  assert.equal((git("log", "--graph", "--oneline", "-2").match(/^\* /gm) ?? []).length, 2);
+  const parentRows = git("log", "--parents", "--oneline", "--decorate=no", "-2").split("\n");
+  const [ownHash, parentHash] = parentRows[0].split(" ");
+  assert.ok(latestCommit.startsWith(ownHash));
+  assert.ok(amendedCommit.startsWith(parentHash));
+  assert.match(parentRows[1], /^[0-9a-f]+ Record initial Git practice notes$/);
+  assert.equal(git("rev-parse", "HEAD"), latestCommit, "Log options must not change the current commit");
+  assert.equal(readFileSync(join(practice, "notes.txt"), "utf8"), `${fourLines}\n`);
   assert.match(git("status"), /nothing to commit, working tree clean/);
   assert.doesNotMatch(git("status"), /notes\.txt/, "Unchanged committed files are omitted");
   writeFileSync(join(practice, "notes.txt"), "A later edit\n");
@@ -137,6 +163,26 @@ try {
   assert.equal(git("rev-parse", "HEAD^{tree}"), preparedTree, "Amend includes newly staged contents");
   assert.equal(git("rev-parse", "HEAD^"), parentBeforeAmend, "Amend leaves the earlier history intact");
   assert.equal(git("rev-list", "--count", "HEAD"), countBeforeAmend);
+
+  // Verify the separate illustrative merge graph and its two parent identifiers.
+  const baseBranch = git("branch", "--show-current");
+  git("switch", "-c", "log-feature");
+  git("commit", "--allow-empty", "-m", "Add feature");
+  const featureCommit = git("rev-parse", "HEAD");
+  git("switch", baseBranch);
+  git("commit", "--allow-empty", "-m", "Update notes");
+  const baseCommit = git("rev-parse", "HEAD");
+  git("merge", "--no-ff", "log-feature", "-m", "Merge feature");
+  const mergeRow = git("log", "--parents", "--oneline", "--decorate=no", "-1").split(" ");
+  assert.ok(git("rev-parse", "HEAD").startsWith(mergeRow[0]));
+  assert.ok(baseCommit.startsWith(mergeRow[1]));
+  assert.ok(featureCommit.startsWith(mergeRow[2]));
+  assert.equal(mergeRow.slice(3).join(" "), "Merge feature");
+  const mergeGraph = git("log", "--graph", "--oneline", "--decorate=no", "-4");
+  assert.match(mergeGraph, /\|\\/);
+  assert.match(mergeGraph, /\|\//);
+  assert.match(mergeGraph, /Add feature/);
+  assert.match(mergeGraph, /Update notes/);
 } finally {
   const target = realpathSync(practice);
   const withinTemp = relative(tempRoot, target);

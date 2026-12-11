@@ -66,11 +66,6 @@ export const gitCourseRedirects = [
     "permanent": false
   },
   {
-    "source": "/articles/git-log",
-    "destination": "/courses/git",
-    "permanent": false
-  },
-  {
     "source": "/articles/git-different-hashes",
     "destination": "/courses/git",
     "permanent": false
@@ -112,7 +107,7 @@ export const gitCourseRedirects = [
   },
   {
     "source": "/learn/git/read-history",
-    "destination": "/courses/git",
+    "destination": "/articles/git-log",
     "permanent": false
   }
 ];
