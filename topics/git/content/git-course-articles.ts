@@ -7,6 +7,7 @@ import { gitCommitSections } from "./git-commit-article";
 import { gitLogSections } from "./git-log-article";
 import { gitDifferentHashesSections } from "./git-different-hashes-article";
 import { gitPlumbingSections } from "./git-plumbing-article";
+import { gitCatFileSections } from "./git-cat-file-article";
 
 function reviewSummary(sections: ArticleSection[]) {
   const blocks = sections.flatMap(section => section.blocks ?? []);
@@ -177,4 +178,25 @@ export const gitCourseArticles: Article[] = [{
     { title: "Git · Object storage counts", url: "https://git-scm.com/docs/git-count-objects" },
     { title: "Git book · Plumbing and porcelain", url: "https://git-scm.com/book/en/v2/Git-Internals-Plumbing-and-Porcelain" },
   ],
+}, {
+  slug: "git-cat-file",
+  title: "cat-file",
+  excerpt: "Inspect an object's type, contents, and size with focused commands using your existing practice commits.",
+  topic: "Git",
+  date: "Dec 11, 2026",
+  readTime: "4 min read",
+  accent: "coral",
+  number: "08",
+  series: {
+    title: gitCourseTitle,
+    order: 8,
+    hideSectionNumbers: true,
+    practiceTime: reviewSummary(gitCatFileSections),
+    nextTitle: "Trees and Blobs",
+    nextDescription: "Follow a commit to the objects that record its files.",
+    exercise: { id: "try-it-yourself", label: "Inspect an object" },
+    illustration: { line: "git cat-file -p HEAD", value: "inspect", notes: ["Choose an object.", "Read its contents."] },
+  },
+  sections: gitCatFileSections,
+  sources: [{ title: "Git · cat-file reference", url: "https://git-scm.com/docs/git-cat-file" }],
 }];

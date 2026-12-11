@@ -13,6 +13,7 @@ export const gitCourseGroups = [
   { id: "internals", title: "Internals", lessons: [
     { href: "/articles/git-different-hashes" },
     { href: "/articles/git-plumbing" },
+    { href: "/articles/git-cat-file" },
   ] },
 ];
 

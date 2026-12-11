@@ -13,6 +13,7 @@ import { gitCommitSections } from "../content/git-commit-article.ts";
 import { gitLogSections } from "../content/git-log-article.ts";
 import { gitDifferentHashesSections } from "../content/git-different-hashes-article.ts";
 import { gitPlumbingSections } from "../content/git-plumbing-article.ts";
+import { gitCatFileSections } from "../content/git-cat-file-article.ts";
 import { gitCourseGroups } from "../content/git-course.ts";
 import { gitCourseRedirects } from "../content/git-course-redirects.ts";
 import ts from "typescript";
@@ -25,6 +26,7 @@ const lessonContent = [
   { slug: "git-log", title: "Git log", sections: gitLogSections },
   { slug: "git-different-hashes", title: "Different Hashes", sections: gitDifferentHashesSections },
   { slug: "git-plumbing", title: "Git Plumbing", sections: gitPlumbingSections },
+  { slug: "git-cat-file", title: "cat-file", sections: gitCatFileSections },
 ];
 for (const { sections } of lessonContent) {
   const ids = sections.map(section => section.id);
@@ -177,6 +179,25 @@ try {
   assert.equal(storageCounts()["in-pack"], 0);
   assert.equal(storageCounts().packs, 0);
   assert.equal(git("rev-parse", "HEAD"), latestCommit, "Storage inspection leaves history unchanged");
+  // Exercise cat-file on both practice commits in loose and packed storage.
+  const checkCatFile = () => {
+    for (const [objectName, expectedId, message] of [
+      ["HEAD", latestCommit, "Add a note about committing"],
+      ["HEAD~1", amendedCommit, "Record initial Git practice notes"],
+    ]) {
+      assert.equal(git("cat-file", "-t", objectName), "commit");
+      assert.equal(git("cat-file", "-t", expectedId), "commit");
+      const contents = execFileSync("git", ["cat-file", "-p", objectName], { cwd: practice });
+      assert.match(contents.toString("utf8"), /^tree [0-9a-f]+\n/);
+      assert.ok(contents.toString("utf8").endsWith(`\n\n${message}\n`));
+      assert.equal(Number(git("cat-file", "-s", objectName)), contents.length, "Size counts content bytes without the object header");
+      assert.equal(git("cat-file", "-p", expectedId), contents.toString("utf8").trim());
+    }
+    assert.equal(git("rev-parse", "HEAD"), latestCommit);
+    assert.equal(git("show", ":notes.txt"), fourLines);
+    assert.equal(readFileSync(join(practice, "notes.txt"), "utf8"), `${fourLines}\n`);
+  };
+  checkCatFile();
   // Verify the packed-object explanation only in the temporary fixture.
   git("repack", "-ad");
   assert.equal(existsSync(loosePath), false, "A packed commit need not retain its loose file");
@@ -184,6 +205,7 @@ try {
   assert.ok(storageCounts().packs > 0);
   assert.equal(execFileSync("git", ["cat-file", "commit", latestCommit], { cwd: practice, encoding: "utf8" }), rawCommit);
   assert.equal(git("rev-parse", "HEAD"), latestCommit, "Packing preserves object identifiers");
+  checkCatFile();
   assert.match(git("status"), /nothing to commit, working tree clean/);
   assert.doesNotMatch(git("status"), /notes\.txt/, "Unchanged committed files are omitted");
   writeFileSync(join(practice, "notes.txt"), "A later edit\n");

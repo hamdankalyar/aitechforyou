@@ -1,8 +1,8 @@
 # Git course authoring
 
 - Publish one rebuilt lesson at a time, after the user approves the preceding lesson.
-- Repository, Status, Staging, Commit, Git log, Different Hashes, and Git Plumbing are implemented in the rebuild so far.
-- cat-file is next; do not add it or later lessons without confirmation.
+- Repository, Status, Staging, Commit, Git log, Different Hashes, Git Plumbing, and cat-file are implemented in the rebuild so far.
+- Trees and Blobs is next; do not add it or later lessons without confirmation.
 - Follow the topic order in the Notion export under `references/git/`.
 - Use source notes as background material; never mention Notion or the notebook on learner-facing pages.
 - The Repository source is the topic index at `references/git/Git/Repository 3aa74eaee48c8042acb5f7997285e7ca.html`.
@@ -13,6 +13,8 @@
 - The Git log source is `references/git/Git/Repository/Git log 3aa74eaee48c80a59895fb170460c86e.html`.
 - The Different Hashes source is `references/git/Git/Internals/Different Hashes 3aa74eaee48c80729572d852ac773b95.html`.
 - The Git Plumbing source is `references/git/Git/Internals/Git Plumbing 3aa74eaee48c80d19f05fe20635f9b82.html`.
+- The cat-file source is `references/git/Git/Internals/cat-file 3aa74eaee48c800aa525deeea431ceb5.html`.
+- cat-file covers selecting an object and reading its type, contents, and size without reteaching commit fields or storage paths.
 - Git Plumbing covers object-store paths, loose-object filenames, prefix folders, and storage counts without repeating hash inputs.
 - Different Hashes starts Internals and covers commit inputs, deterministic hashing, formats, and read-only inspection.
 - Git log covers entries, compact views, decoration variants, graphs, and parent identifiers without teaching branch or merge workflows.
