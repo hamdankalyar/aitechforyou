@@ -1,14 +1,16 @@
 # Git course authoring
 
 - Publish one rebuilt lesson at a time, after the user approves the preceding lesson.
-- Repository, Status, and Staging are implemented in the rebuild so far.
-- Commit is next; do not add it or later lessons without confirmation.
+- Repository, Status, Staging, and Commit are implemented in the rebuild so far.
+- Git log is next; do not add it or later lessons without confirmation.
 - Follow the topic order in the Notion export under `references/git/`.
 - Use source notes as background material; never mention Notion or the notebook on learner-facing pages.
 - The Repository source is the topic index at `references/git/Git/Repository 3aa74eaee48c8042acb5f7997285e7ca.html`.
 - Its child topics are Status, Staging, Commit, and Git log, in that order.
 - The Status source is `references/git/Git/Repository/Status 3aa74eaee48c80018f50f40b51176813.html`.
 - The Staging source is `references/git/Git/Repository/Stagging 3aa74eaee48c8015ac12c2ef4c0a846d.html`.
+- The Commit source is `references/git/Git/Repository/Commit 3aa74eaee48c80259b18f87a7dbb6e1d.html`.
+- Commit includes minimal repository identity setup, messages, latest-commit amendment, and a second recorded change.
 - Status teaches how to read the report; staging and commit commands belong to their own lessons.
 - Internals follows Repository, starting with Different Hashes and Git Plumbing.
 - Supplement missing beginner setup with official Git documentation.

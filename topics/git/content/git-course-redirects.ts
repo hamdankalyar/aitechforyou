@@ -7,7 +7,7 @@ export const gitCourseRedirects = [
   },
   {
     "source": "/articles/from-edited-file-to-first-commit",
-    "destination": "/courses/git",
+    "destination": "/articles/git-commit",
     "permanent": false
   },
   {
@@ -102,12 +102,12 @@ export const gitCourseRedirects = [
   },
   {
     "source": "/learn/git/first-commit",
-    "destination": "/courses/git",
+    "destination": "/articles/git-commit",
     "permanent": false
   },
   {
     "source": "/learn/git/commit-again",
-    "destination": "/courses/git",
+    "destination": "/articles/git-commit",
     "permanent": false
   },
   {

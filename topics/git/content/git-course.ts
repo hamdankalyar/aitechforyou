@@ -7,6 +7,7 @@ export const gitCourseGroups = [
     { href: "/articles/git-repository" },
     { href: "/articles/git-status" },
     { href: "/articles/git-staging" },
+    { href: "/articles/git-commit" },
   ] },
 ];
 

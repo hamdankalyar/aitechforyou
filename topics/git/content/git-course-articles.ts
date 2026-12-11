@@ -3,6 +3,7 @@ import { gitCourseTitle } from "./git-course";
 import { gitRepositorySections } from "./git-repository-article";
 import { gitStatusSections } from "./git-status-article";
 import { gitStagingSections } from "./git-staging-article";
+import { gitCommitSections } from "./git-commit-article";
 
 function reviewSummary(sections: ArticleSection[]) {
   const blocks = sections.flatMap(section => section.blocks ?? []);
@@ -78,4 +79,28 @@ export const gitCourseArticles: Article[] = [{
   },
   sections: gitStagingSections,
   sources: [{ title: "Git · Adding file contents", url: "https://git-scm.com/docs/git-add" }],
+}, {
+  slug: "git-commit",
+  title: "Commit",
+  excerpt: "Record prepared work with a clear message, correct the latest commit, and build your project history.",
+  topic: "Git",
+  date: "Dec 11, 2026",
+  readTime: "5 min read",
+  accent: "coral",
+  number: "04",
+  series: {
+    title: gitCourseTitle,
+    order: 4,
+    hideSectionNumbers: true,
+    practiceTime: reviewSummary(gitCommitSections),
+    nextTitle: "Git log",
+    nextDescription: "Read the commits recorded in your practice repository.",
+    exercise: { id: "record-first-commit", label: "Record your first commit" },
+    illustration: { line: 'git commit -m "Add notes"', value: "commit", notes: ["Record the work.", "Describe the change."] },
+  },
+  sections: gitCommitSections,
+  sources: [
+    { title: "Git · Recording and amending commits", url: "https://git-scm.com/docs/git-commit" },
+    { title: "Git book · Commit identity", url: "https://git-scm.com/book/en/v2/Getting-Started-First-Time-Git-Setup" },
+  ],
 }];

@@ -7,6 +7,7 @@ import { join, relative, isAbsolute } from "node:path";
 import { gitRepositorySections } from "../content/git-repository-article.ts";
 import { gitStatusSections } from "../content/git-status-article.ts";
 import { gitStagingSections } from "../content/git-staging-article.ts";
+import { gitCommitSections } from "../content/git-commit-article.ts";
 import { gitCourseGroups } from "../content/git-course.ts";
 import { gitCourseRedirects } from "../content/git-course-redirects.ts";
 import ts from "typescript";
@@ -15,6 +16,7 @@ const lessonContent = [
   { slug: "git-repository", title: "Repository", sections: gitRepositorySections },
   { slug: "git-status", title: "Status", sections: gitStatusSections },
   { slug: "git-staging", title: "Staging", sections: gitStagingSections },
+  { slug: "git-commit", title: "Commit", sections: gitCommitSections },
 ];
 for (const { sections } of lessonContent) {
   const ids = sections.map(section => section.id);
@@ -44,6 +46,9 @@ const git = (...args) => execFileSync("git", args, { cwd: practice, encoding: "u
 try {
   assert.match(git("--version"), /git version/);
   assert.match(git("init"), /Initialized empty Git repository/);
+  git("config", "core.autocrlf", "false");
+  git("config", "commit.gpgSign", "false");
+  git("config", "core.hooksPath", "disabled-hooks");
   assert.match(git("status"), /No commits yet/);
   writeFileSync(join(practice, "notes.txt"), "My first Git note\n");
   assert.equal(git("-c", "core.excludesFile=", "status", "--short", "--untracked-files=all"), "?? notes.txt");
@@ -65,7 +70,31 @@ try {
   git("add", "notes.txt");
   assert.equal(git("show", ":notes.txt"), `${beforeEdit}\nI choose what to stage.`);
   assert.doesNotMatch(git("status"), /Changes not staged for commit:/);
-  git("-c", "user.name=Course Check", "-c", "user.email=course@example.test", "-c", "commit.gpgSign=false", "-c", "core.hooksPath=disabled-hooks", "commit", "-m", "Add practice notes");
+  // Continue the Commit lesson with identity settings limited to this disposable repository.
+  git("config", "user.name", "Course Check");
+  git("config", "user.email", "course@example.test");
+  const firstResult = git("commit", "-m", "Add Git practice notes");
+  assert.match(firstResult, /root-commit/);
+  assert.match(firstResult, /1 file changed, 3 insertions/);
+  assert.equal(git("show", "-s", "--format=%an <%ae>"), "Course Check <course@example.test>");
+  const originalCommit = git("rev-parse", "HEAD");
+  const originalTree = git("rev-parse", "HEAD^{tree}");
+  assert.throws(() => git("commit", "-m", "Nothing new"), error => error.status === 1 && /nothing to commit/.test(error.stdout));
+  git("commit", "--amend", "-m", "Record initial Git practice notes");
+  const amendedCommit = git("rev-parse", "HEAD");
+  assert.notEqual(amendedCommit, originalCommit, "Changing the message replaces the commit identifier");
+  assert.equal(git("rev-parse", "HEAD^{tree}"), originalTree, "A message-only amendment retains the snapshot");
+  assert.equal(git("rev-list", "--count", "HEAD"), "1", "Amend replaces the tip rather than adding an entry");
+  assert.equal(git("show", "-s", "--format=%s"), "Record initial Git practice notes");
+  const threeLines = `${beforeEdit}\nI choose what to stage.`;
+  const fourLines = `${threeLines}\nI can record a commit.`;
+  writeFileSync(join(practice, "notes.txt"), `${fourLines}\n`);
+  git("add", "notes.txt");
+  git("commit", "-m", "Add a note about committing");
+  assert.equal(git("rev-list", "--count", "HEAD"), "2");
+  assert.equal(git("rev-parse", "HEAD^"), amendedCommit, "The second commit extends the amended history");
+  assert.equal(git("show", "HEAD^:notes.txt"), threeLines);
+  assert.equal(git("show", "HEAD:notes.txt"), fourLines);
   assert.match(git("status"), /nothing to commit, working tree clean/);
   assert.doesNotMatch(git("status"), /notes\.txt/, "Unchanged committed files are omitted");
   writeFileSync(join(practice, "notes.txt"), "A later edit\n");
@@ -101,6 +130,13 @@ try {
   assert.match(selection, /M\s+app\.js/);
   assert.match(selection, /A\s+outside\.txt/);
   assert.equal(git("ls-files", "ignored.tmp"), "", "Dot selection must respect ignore rules for new files");
+  const parentBeforeAmend = git("rev-parse", "HEAD^");
+  const countBeforeAmend = git("rev-list", "--count", "HEAD");
+  const preparedTree = git("write-tree");
+  git("commit", "--amend", "-m", "Update practice examples");
+  assert.equal(git("rev-parse", "HEAD^{tree}"), preparedTree, "Amend includes newly staged contents");
+  assert.equal(git("rev-parse", "HEAD^"), parentBeforeAmend, "Amend leaves the earlier history intact");
+  assert.equal(git("rev-list", "--count", "HEAD"), countBeforeAmend);
 } finally {
   const target = realpathSync(practice);
   const withinTemp = relative(tempRoot, target);
