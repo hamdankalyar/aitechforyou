@@ -1,8 +1,8 @@
 # Git course authoring
 
 - Publish one rebuilt lesson at a time, after the user approves the preceding lesson.
-- Repository, Status, Staging, Commit, Git log, Different Hashes, Git Plumbing, cat-file, Trees and Blobs, and Storing Data are implemented so far.
-- Config is next; do not add it or later lessons without confirmation.
+- Repository, Status, Staging, Commit, Git log, Different Hashes, Git Plumbing, cat-file, Trees and Blobs, Storing Data, and Config are implemented so far.
+- Branching is next; do not add it or later lessons without confirmation.
 - Follow the topic order in the Notion export under `references/git/`.
 - Use source notes as background material; never mention Notion or the notebook on learner-facing pages.
 - The Repository source is the topic index at `references/git/Git/Repository 3aa74eaee48c8042acb5f7997285e7ca.html`.
@@ -22,6 +22,10 @@
 - Storing Data covers reuse across names and commits, compression versus snapshots, and local reference storage without reteaching object definitions.
 - Its practice adds and commits notes-copy.txt, then appends `Git reuses unchanged content.` to that copy and commits again.
 - The resulting practice history has four commits; notes.txt remains four lines and notes-copy.txt has five.
+- The Config source is `references/git/Git/Config 3aa74eaee48c8081b8faec2041f0c28a.html` and its child exports under `references/git/Git/Config/`.
+- Config covers keys, scopes, precedence, origins, command overrides, multiple values, and cleanup without repeating identity setup.
+- Config uses disposable `courseconfig.*` keys and removes them afterward; its optional built-in example sets the global initial branch preference.
+- Config preserves the four-commit practice history and begins its own course group after Internals.
 - Trees and Blobs covers snapshot structure, tree entries, nested folders, and reading recorded file contents without reteaching cat-file options.
 - cat-file covers selecting an object and reading its type, contents, and size without reteaching commit fields or storage paths.
 - Git Plumbing covers object-store paths, loose-object filenames, prefix folders, and storage counts without repeating hash inputs.

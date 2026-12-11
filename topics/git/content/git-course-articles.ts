@@ -10,6 +10,7 @@ import { gitPlumbingSections } from "./git-plumbing-article";
 import { gitCatFileSections } from "./git-cat-file-article";
 import { gitTreesAndBlobsSections } from "./git-trees-and-blobs-article";
 import { gitStoringDataSections } from "./git-storing-data-article";
+import { gitConfigSections } from "./git-config-article";
 
 function reviewSummary(sections: ArticleSection[]) {
   const blocks = sections.flatMap(section => section.blocks ?? []);
@@ -251,4 +252,25 @@ export const gitCourseArticles: Article[] = [{
     { title: "Git · Symbolic references", url: "https://git-scm.com/docs/git-symbolic-ref" },
     { title: "Git · Repository reference storage", url: "https://git-scm.com/docs/gitrepository-layout" },
   ],
+}, {
+  slug: "git-config",
+  title: "Config",
+  excerpt: "Read and change Git settings, trace scope overrides, and manage multiple values using disposable practice keys.",
+  topic: "Git",
+  date: "Dec 11, 2026",
+  readTime: "8 min read",
+  accent: "coral",
+  number: "11",
+  series: {
+    title: gitCourseTitle,
+    order: 11,
+    hideSectionNumbers: true,
+    practiceTime: reviewSummary(gitConfigSections),
+    nextTitle: "Branching",
+    nextDescription: "Create separate lines of work in your repository.",
+    exercise: { id: "try-it-yourself", label: "Try configuration cleanup" },
+    illustration: { line: "git config get", value: "config", notes: ["Choose the scope.", "Trace the value."] },
+  },
+  sections: gitConfigSections,
+  sources: [{ title: "Git · Configuration reference", url: "https://git-scm.com/docs/git-config" }],
 }];

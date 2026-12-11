@@ -16,6 +16,7 @@ import { gitPlumbingSections } from "../content/git-plumbing-article.ts";
 import { gitCatFileSections } from "../content/git-cat-file-article.ts";
 import { gitTreesAndBlobsSections } from "../content/git-trees-and-blobs-article.ts";
 import { gitStoringDataSections } from "../content/git-storing-data-article.ts";
+import { gitConfigSections } from "../content/git-config-article.ts";
 import { gitCourseGroups } from "../content/git-course.ts";
 import { gitCourseRedirects } from "../content/git-course-redirects.ts";
 import ts from "typescript";
@@ -31,6 +32,7 @@ const lessonContent = [
   { slug: "git-cat-file", title: "cat-file", sections: gitCatFileSections },
   { slug: "git-trees-and-blobs", title: "Trees and Blobs", sections: gitTreesAndBlobsSections },
   { slug: "git-storing-data", title: "Storing Data", sections: gitStoringDataSections },
+  { slug: "git-config", title: "Config", sections: gitConfigSections },
 ];
 for (const { sections } of lessonContent) {
   const ids = sections.map(section => section.id);
@@ -342,6 +344,70 @@ try {
   storageGit("repack", "-ad");
   assert.equal(storageGit("cat-file", "-p", changedIds[0]), fourLines);
   assert.equal(storageGit("cat-file", "-p", changedIds[1]), fiveLines);
+
+  // Redirect system/global configuration into the disposable fixture for every Config check.
+  const configGlobal = join(practice, "config-global");
+  const configSystem = join(practice, "config-system");
+  writeFileSync(configGlobal, "");
+  writeFileSync(configSystem, "");
+  const configEnv = { ...process.env, LC_ALL: "C", GIT_CONFIG_GLOBAL: configGlobal, GIT_CONFIG_SYSTEM: configSystem, GIT_CONFIG_NOSYSTEM: "0", GIT_CONFIG_COUNT: "0" };
+  delete configEnv.GIT_CONFIG;
+  const configGit = (...args) => execFileSync("git", args, { cwd: storagePractice, encoding: "utf8", env: configEnv, stdio: "pipe" }).trim();
+  const localBefore = configGit("config", "list", "--local");
+  configGit("config", "set", "--local", "courseconfig.topic", "Git");
+  assert.equal(configGit("config", "get", "--local", "courseconfig.topic"), "Git");
+  assert.match(configGit("config", "list", "--local"), /courseconfig\.topic=Git/);
+  assert.match(readFileSync(join(storagePractice, ".git", "config"), "utf8"), /\[courseconfig\]\s+topic = Git/);
+  assert.equal(configGit("config", "get", "COURSECONFIG.TOPIC"), "Git");
+  configGit("config", "set", "--global", "courseconfig.topic", "General");
+  assert.equal(configGit("config", "get", "--global", "courseconfig.topic"), "General");
+  assert.equal(configGit("config", "get", "courseconfig.topic"), "Git");
+  assert.match(configGit("config", "get", "--show-origin", "--show-scope", "courseconfig.topic"), /^local\s+file:\.git\/config\s+Git$/);
+  const origins = configGit("config", "get", "--all", "--show-origin", "--show-scope", "courseconfig.topic").split("\n");
+  assert.equal(origins.length, 2);
+  assert.match(origins[0], /^global\s+file:.*\s+General$/);
+  assert.match(origins[1], /^local\s+file:.*\s+Git$/);
+  assert.equal(configGit("-c", "courseconfig.topic=Temporary", "config", "get", "courseconfig.topic"), "Temporary");
+  assert.equal(configGit("config", "get", "courseconfig.topic"), "Git");
+  for (const reader of ["Maya", "Sam"]) configGit("config", "set", "--local", "--append", "courseconfig.reader", reader);
+  assert.equal(configGit("config", "get", "--local", "--all", "courseconfig.reader"), "Maya\nSam");
+  assert.equal(configGit("config", "get", "--local", "courseconfig.reader"), "Sam");
+  assert.throws(() => configGit("config", "unset", "--local", "courseconfig.reader"), error => error.status === 5);
+  assert.equal(configGit("config", "get", "--local", "--all", "courseconfig.reader"), "Maya\nSam", "Ambiguous removal must leave both entries intact");
+  configGit("config", "unset", "--local", "--all", "courseconfig.reader");
+  assert.equal(configGit("config", "get", "courseconfig.topic"), "Git");
+  configGit("config", "unset", "--local", "courseconfig.topic");
+  assert.equal(configGit("config", "get", "courseconfig.topic"), "General");
+  configGit("config", "set", "--local", "courseconfig.topic", "Review");
+  configGit("config", "set", "--local", "courseconfig.note", "Temporary");
+  configGit("config", "remove-section", "--local", "courseconfig");
+  assert.equal(configGit("config", "get", "courseconfig.topic"), "General");
+  assert.throws(() => configGit("config", "get", "--local", "courseconfig.note"), error => error.status === 1 && error.stdout === "");
+  configGit("config", "unset", "--global", "courseconfig.topic");
+  assert.equal(configGit("config", "list", "--local"), localBefore, "Practice cleanup preserves other repository settings");
+  assert.equal(configGit("config", "list", "--global"), "");
+  assert.equal(configGit("rev-parse", "HEAD"), storageTip);
+  assert.equal(configGit("rev-list", "--count", "HEAD"), "4");
+  assert.equal(configGit("status", "--porcelain"), "");
+
+  // The built-in preference affects new initialization, not the existing branch.
+  const existingBranch = configGit("symbolic-ref", "HEAD");
+  configGit("config", "set", "--global", "init.defaultBranch", "main");
+  const newConfigRepo = join(practice, "config-new-repo");
+  configGit("init", newConfigRepo);
+  assert.equal(configGit("-C", newConfigRepo, "symbolic-ref", "HEAD"), "refs/heads/main");
+  assert.equal(configGit("symbolic-ref", "HEAD"), existingBranch);
+  // Verify the scope order in the new repository, including enabled worktree configuration.
+  configGit("config", "set", "--system", "scopecheck.value", "System");
+  assert.equal(configGit("-C", newConfigRepo, "config", "get", "scopecheck.value"), "System");
+  configGit("config", "set", "--global", "scopecheck.value", "Global");
+  assert.equal(configGit("-C", newConfigRepo, "config", "get", "scopecheck.value"), "Global");
+  configGit("-C", newConfigRepo, "config", "set", "scopecheck.value", "Local");
+  assert.equal(configGit("-C", newConfigRepo, "config", "get", "--worktree", "scopecheck.value"), "Local");
+  configGit("-C", newConfigRepo, "config", "set", "--local", "extensions.worktreeConfig", "true");
+  configGit("-C", newConfigRepo, "config", "set", "--worktree", "scopecheck.value", "Worktree");
+  assert.equal(configGit("-C", newConfigRepo, "config", "get", "scopecheck.value"), "Worktree");
+  assert.equal(configGit("-C", newConfigRepo, "-c", "scopecheck.value=Command", "config", "get", "scopecheck.value"), "Command");
 
   // Confirm both supported format names and full identifier lengths independently.
   for (const format of ["sha1", "sha256"]) {

@@ -17,7 +17,7 @@ export const gitCourseRedirects = [
   },
   {
     "source": "/articles/git-config-identity-and-overrides",
-    "destination": "/courses/git",
+    "destination": "/articles/git-config",
     "permanent": false
   },
   {
