@@ -1,8 +1,8 @@
 # Git course authoring
 
 - Publish one rebuilt lesson at a time, after the user approves the preceding lesson.
-- Repository, Status, Staging, Commit, and Git log are implemented in the rebuild so far.
-- Different Hashes is next; do not add it or later lessons without confirmation.
+- Repository, Status, Staging, Commit, Git log, and Different Hashes are implemented in the rebuild so far.
+- Git Plumbing is next; do not add it or later lessons without confirmation.
 - Follow the topic order in the Notion export under `references/git/`.
 - Use source notes as background material; never mention Notion or the notebook on learner-facing pages.
 - The Repository source is the topic index at `references/git/Git/Repository 3aa74eaee48c8042acb5f7997285e7ca.html`.
@@ -11,6 +11,8 @@
 - The Staging source is `references/git/Git/Repository/Stagging 3aa74eaee48c8015ac12c2ef4c0a846d.html`.
 - The Commit source is `references/git/Git/Repository/Commit 3aa74eaee48c80259b18f87a7dbb6e1d.html`.
 - The Git log source is `references/git/Git/Repository/Git log 3aa74eaee48c80a59895fb170460c86e.html`.
+- The Different Hashes source is `references/git/Git/Internals/Different Hashes 3aa74eaee48c80729572d852ac773b95.html`.
+- Different Hashes starts Internals and covers commit inputs, deterministic hashing, formats, and read-only inspection.
 - Git log covers entries, compact views, decoration variants, graphs, and parent identifiers without teaching branch or merge workflows.
 - Commit includes minimal repository identity setup, messages, latest-commit amendment, and a second recorded change.
 - Status teaches how to read the report; staging and commit commands belong to their own lessons.

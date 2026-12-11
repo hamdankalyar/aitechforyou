@@ -10,6 +10,9 @@ export const gitCourseGroups = [
     { href: "/articles/git-commit" },
     { href: "/articles/git-log" },
   ] },
+  { id: "internals", title: "Internals", lessons: [
+    { href: "/articles/git-different-hashes" },
+  ] },
 ];
 
 export function getGitCourseLessons(articles: Article[]) {

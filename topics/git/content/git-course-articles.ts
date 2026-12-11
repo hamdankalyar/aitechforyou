@@ -5,6 +5,7 @@ import { gitStatusSections } from "./git-status-article";
 import { gitStagingSections } from "./git-staging-article";
 import { gitCommitSections } from "./git-commit-article";
 import { gitLogSections } from "./git-log-article";
+import { gitDifferentHashesSections } from "./git-different-hashes-article";
 
 function reviewSummary(sections: ArticleSection[]) {
   const blocks = sections.flatMap(section => section.blocks ?? []);
@@ -125,4 +126,29 @@ export const gitCourseArticles: Article[] = [{
   },
   sections: gitLogSections,
   sources: [{ title: "Git · Log reference", url: "https://git-scm.com/docs/git-log" }],
+}, {
+  slug: "git-different-hashes",
+  title: "Different Hashes",
+  excerpt: "Find out why matching files can produce different commit identifiers and inspect the stored details behind a hash.",
+  topic: "Git",
+  date: "Dec 11, 2026",
+  readTime: "5 min read",
+  accent: "coral",
+  number: "06",
+  series: {
+    title: gitCourseTitle,
+    order: 6,
+    hideSectionNumbers: true,
+    practiceTime: reviewSummary(gitDifferentHashesSections),
+    nextTitle: "Git Plumbing",
+    nextDescription: "Follow an object identifier to its storage location.",
+    exercise: { id: "inspect-a-commit", label: "Inspect the hash inputs" },
+    illustration: { line: "files + commit details", value: "hash", notes: ["Same files?", "Check every input."] },
+  },
+  sections: gitDifferentHashesSections,
+  sources: [
+    { title: "Git book · Commit objects", url: "https://git-scm.com/book/en/v2/Git-Internals-Git-Objects" },
+    { title: "Git · Hash formats", url: "https://git-scm.com/docs/hash-function-transition" },
+    { title: "Git · Repository object format", url: "https://git-scm.com/docs/git-rev-parse" },
+  ],
 }];

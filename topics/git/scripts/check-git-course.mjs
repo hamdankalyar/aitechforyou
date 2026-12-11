@@ -1,6 +1,7 @@
 // Use --offline before deployment, or pass the deployed base URL for page checks.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative, isAbsolute } from "node:path";
@@ -9,6 +10,7 @@ import { gitStatusSections } from "../content/git-status-article.ts";
 import { gitStagingSections } from "../content/git-staging-article.ts";
 import { gitCommitSections } from "../content/git-commit-article.ts";
 import { gitLogSections } from "../content/git-log-article.ts";
+import { gitDifferentHashesSections } from "../content/git-different-hashes-article.ts";
 import { gitCourseGroups } from "../content/git-course.ts";
 import { gitCourseRedirects } from "../content/git-course-redirects.ts";
 import ts from "typescript";
@@ -19,6 +21,7 @@ const lessonContent = [
   { slug: "git-staging", title: "Staging", sections: gitStagingSections },
   { slug: "git-commit", title: "Commit", sections: gitCommitSections },
   { slug: "git-log", title: "Git log", sections: gitLogSections },
+  { slug: "git-different-hashes", title: "Different Hashes", sections: gitDifferentHashesSections },
 ];
 for (const { sections } of lessonContent) {
   const ids = sections.map(section => section.id);
@@ -121,6 +124,43 @@ try {
   assert.match(parentRows[1], /^[0-9a-f]+ Record initial Git practice notes$/);
   assert.equal(git("rev-parse", "HEAD"), latestCommit, "Log options must not change the current commit");
   assert.equal(readFileSync(join(practice, "notes.txt"), "utf8"), `${fourLines}\n`);
+
+  // Recalculate the actual commit identifier, then change one stored field at a time.
+  const objectFormat = git("rev-parse", "--show-object-format");
+  assert.ok(["sha1", "sha256"].includes(objectFormat));
+  assert.equal(latestCommit.length, objectFormat === "sha1" ? 40 : 64);
+  const rawCommit = execFileSync("git", ["cat-file", "commit", "HEAD"], { cwd: practice, encoding: "utf8" });
+  const hashCommit = data => createHash(objectFormat).update(`commit ${Buffer.byteLength(data)}\0`).update(data).digest("hex");
+  assert.equal(hashCommit(rawCommit), latestCommit, "The identifier hashes the object header and complete commit bytes");
+  const variants = {
+    message: rawCommit.replace("Add a note about committing", "Describe committing in the notes"),
+    snapshot: rawCommit.replace(/^tree [0-9a-f]+/m, `tree ${originalTree}`),
+    parent: rawCommit.replace(/^parent [0-9a-f]+/m, `parent ${originalCommit}`),
+    authorName: rawCommit.replace(/^author Course Check/m, "author Another Writer"),
+    authorEmail: rawCommit.replace(/^author (.+) <[^>]+>/m, "author $1 <writer@example.test>"),
+    authorTime: rawCommit.replace(/(^author .+> )(\d+)/m, (_, prefix, time) => prefix + (Number(time) + 1)),
+    committerName: rawCommit.replace(/^committer Course Check/m, "committer Another Recorder"),
+    committerEmail: rawCommit.replace(/^committer (.+) <[^>]+>/m, "committer $1 <recorder@example.test>"),
+    committerTime: rawCommit.replace(/(^committer .+> )(\d+)/m, (_, prefix, time) => prefix + (Number(time) + 1)),
+    timezone: rawCommit.replace(/(^committer .+> \d+ )([+-]\d{4})/m, (_, prefix, offset) => prefix + (offset === "+0000" ? "+0500" : "+0000")),
+    extraHeader: rawCommit.replace("\n\n", "\nencoding UTF-8\n\n"),
+  };
+  for (const [field, variant] of Object.entries(variants)) {
+    assert.notEqual(variant, rawCommit, `The ${field} fixture must change`);
+    assert.notEqual(hashCommit(variant), latestCommit, `${field} contributes to the identifier`);
+    const gitHash = execFileSync("git", ["hash-object", "-t", "commit", "--stdin"], { cwd: practice, encoding: "utf8", input: variant }).trim();
+    assert.equal(hashCommit(variant), gitHash, `Match Git's calculation for ${field}`);
+  }
+  const fuller = git("show", "--no-patch", "--format=fuller", "HEAD");
+  assert.match(fuller, /AuthorDate:/);
+  assert.match(fuller, /CommitDate:/);
+  const rawView = git("show", "--no-patch", "--format=raw", "HEAD");
+  assert.match(rawView, /^tree [0-9a-f]+$/m);
+  assert.match(rawView, /^parent [0-9a-f]+$/m);
+  const firstView = git("show", "--no-patch", "--format=raw", "HEAD~1");
+  assert.doesNotMatch(firstView, /^parent /m);
+  assert.notEqual(rawView.match(/^tree (.+)$/m)[1], firstView.match(/^tree (.+)$/m)[1]);
+  assert.equal(git("rev-parse", "HEAD"), latestCommit, "Inspection and hash calculations leave history unchanged");
   assert.match(git("status"), /nothing to commit, working tree clean/);
   assert.doesNotMatch(git("status"), /notes\.txt/, "Unchanged committed files are omitted");
   writeFileSync(join(practice, "notes.txt"), "A later edit\n");
@@ -183,6 +223,17 @@ try {
   assert.match(mergeGraph, /\|\//);
   assert.match(mergeGraph, /Add feature/);
   assert.match(mergeGraph, /Update notes/);
+
+  // Confirm both supported format names and full identifier lengths independently.
+  for (const format of ["sha1", "sha256"]) {
+    const formatPath = join(practice, `format-${format}`);
+    mkdirSync(formatPath);
+    execFileSync("git", ["init", `--object-format=${format}`], { cwd: formatPath, encoding: "utf8" });
+    assert.equal(execFileSync("git", ["rev-parse", "--show-object-format"], { cwd: formatPath, encoding: "utf8" }).trim(), format);
+    const objectId = execFileSync("git", ["hash-object", "--stdin"], { cwd: formatPath, encoding: "utf8", input: "sample\n" }).trim();
+    assert.match(objectId, /^[0-9a-f]+$/);
+    assert.equal(objectId.length, format === "sha1" ? 40 : 64);
+  }
 } finally {
   const target = realpathSync(practice);
   const withinTemp = relative(tempRoot, target);
