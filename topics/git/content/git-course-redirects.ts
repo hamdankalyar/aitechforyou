@@ -66,11 +66,6 @@ export const gitCourseRedirects = [
     "permanent": false
   },
   {
-    "source": "/articles/git-plumbing",
-    "destination": "/courses/git",
-    "permanent": false
-  },
-  {
     "source": "/learn/git/what-git-remembers",
     "destination": "/articles/git-repository",
     "permanent": false

@@ -2,7 +2,8 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
+import { inflateSync } from "node:zlib";
 import { tmpdir } from "node:os";
 import { join, relative, isAbsolute } from "node:path";
 import { gitRepositorySections } from "../content/git-repository-article.ts";
@@ -11,6 +12,7 @@ import { gitStagingSections } from "../content/git-staging-article.ts";
 import { gitCommitSections } from "../content/git-commit-article.ts";
 import { gitLogSections } from "../content/git-log-article.ts";
 import { gitDifferentHashesSections } from "../content/git-different-hashes-article.ts";
+import { gitPlumbingSections } from "../content/git-plumbing-article.ts";
 import { gitCourseGroups } from "../content/git-course.ts";
 import { gitCourseRedirects } from "../content/git-course-redirects.ts";
 import ts from "typescript";
@@ -22,6 +24,7 @@ const lessonContent = [
   { slug: "git-commit", title: "Commit", sections: gitCommitSections },
   { slug: "git-log", title: "Git log", sections: gitLogSections },
   { slug: "git-different-hashes", title: "Different Hashes", sections: gitDifferentHashesSections },
+  { slug: "git-plumbing", title: "Git Plumbing", sections: gitPlumbingSections },
 ];
 for (const { sections } of lessonContent) {
   const ids = sections.map(section => section.id);
@@ -161,6 +164,26 @@ try {
   assert.doesNotMatch(firstView, /^parent /m);
   assert.notEqual(rawView.match(/^tree (.+)$/m)[1], firstView.match(/^tree (.+)$/m)[1]);
   assert.equal(git("rev-parse", "HEAD"), latestCommit, "Inspection and hash calculations leave history unchanged");
+  // Follow the full identifier to its loose file in this disposable repository.
+  const storePath = git("rev-parse", "--git-path", "objects");
+  assert.equal(storePath.replaceAll("\\", "/"), ".git/objects");
+  const loosePath = join(practice, storePath, latestCommit.slice(0, 2), latestCommit.slice(2));
+  assert.equal(inflateSync(readFileSync(loosePath)).toString("utf8"), `commit ${Buffer.byteLength(rawCommit)}\0${rawCommit}`);
+  const storageCounts = () => Object.fromEntries(git("count-objects", "-v").split("\n").map(line => {
+    const [key, value] = line.split(": ");
+    return [key, Number(value)];
+  }));
+  assert.ok(storageCounts().count > 2, "Object counts include more than the two commits");
+  assert.equal(storageCounts()["in-pack"], 0);
+  assert.equal(storageCounts().packs, 0);
+  assert.equal(git("rev-parse", "HEAD"), latestCommit, "Storage inspection leaves history unchanged");
+  // Verify the packed-object explanation only in the temporary fixture.
+  git("repack", "-ad");
+  assert.equal(existsSync(loosePath), false, "A packed commit need not retain its loose file");
+  assert.ok(storageCounts()["in-pack"] > 0);
+  assert.ok(storageCounts().packs > 0);
+  assert.equal(execFileSync("git", ["cat-file", "commit", latestCommit], { cwd: practice, encoding: "utf8" }), rawCommit);
+  assert.equal(git("rev-parse", "HEAD"), latestCommit, "Packing preserves object identifiers");
   assert.match(git("status"), /nothing to commit, working tree clean/);
   assert.doesNotMatch(git("status"), /notes\.txt/, "Unchanged committed files are omitted");
   writeFileSync(join(practice, "notes.txt"), "A later edit\n");

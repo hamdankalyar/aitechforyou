@@ -6,6 +6,7 @@ import { gitStagingSections } from "./git-staging-article";
 import { gitCommitSections } from "./git-commit-article";
 import { gitLogSections } from "./git-log-article";
 import { gitDifferentHashesSections } from "./git-different-hashes-article";
+import { gitPlumbingSections } from "./git-plumbing-article";
 
 function reviewSummary(sections: ArticleSection[]) {
   const blocks = sections.flatMap(section => section.blocks ?? []);
@@ -150,5 +151,30 @@ export const gitCourseArticles: Article[] = [{
     { title: "Git book · Commit objects", url: "https://git-scm.com/book/en/v2/Git-Internals-Git-Objects" },
     { title: "Git · Hash formats", url: "https://git-scm.com/docs/hash-function-transition" },
     { title: "Git · Repository object format", url: "https://git-scm.com/docs/git-rev-parse" },
+  ],
+}, {
+  slug: "git-plumbing",
+  title: "Git Plumbing",
+  excerpt: "Follow a full object hash to its storage path and understand how Git organizes loose and packed objects.",
+  topic: "Git",
+  date: "Dec 11, 2026",
+  readTime: "5 min read",
+  accent: "coral",
+  number: "07",
+  series: {
+    title: gitCourseTitle,
+    order: 7,
+    hideSectionNumbers: true,
+    practiceTime: reviewSummary(gitPlumbingSections),
+    nextTitle: "cat-file",
+    nextDescription: "Read an object's type, size, and contents through Git.",
+    exercise: { id: "inspect-storage", label: "Explore object storage" },
+    illustration: { line: ".git/objects/5b/…", value: "objects", notes: ["Split the hash.", "Find its file."] },
+  },
+  sections: gitPlumbingSections,
+  sources: [
+    { title: "Git · Repository layout", url: "https://git-scm.com/docs/gitrepository-layout" },
+    { title: "Git · Object storage counts", url: "https://git-scm.com/docs/git-count-objects" },
+    { title: "Git book · Plumbing and porcelain", url: "https://git-scm.com/book/en/v2/Git-Internals-Plumbing-and-Porcelain" },
   ],
 }];

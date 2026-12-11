@@ -16,11 +16,8 @@ export const gitPlumbingSections: ArticleSection[] = [
     id: "object-store",
     heading: "Find the object store",
     paragraphs: [
-      "**A Git object** is a stored unit of repository data identified by a hash.",
-      "**A commit** is one type of Git object.",
       "**The object store** normally lives at .git/objects in our practice repository.",
-      "**Branch and tag names** are references pointing to objects.",
-      "**References** are managed separately from the object contents.",
+      "**Branch and tag references** are stored separately from object contents.",
       { text: "**The actual object-store path** can be requested from Git.", code: "git rev-parse --git-path objects" },
       { text: "**Typical output** in the root of our practice repository is this path.", code: ".git/objects" },
       "**Other repository layouts** can return a different path.",
@@ -32,23 +29,20 @@ export const gitPlumbingSections: ArticleSection[] = [
     paragraphs: [
       "**A loose object** is stored in its own compressed file.",
       { text: "**This example** uses the following full object hash.", code: "5ba786fcc93e8092831c01e71444b9baa2228a4f" },
+      "**Your repository** will usually contain different identifiers.",
       { text: "**The first two characters** become the subfolder name.", code: "5b" },
       { text: "**The remaining characters** become the filename.", code: "a786fcc93e8092831c01e71444b9baa2228a4f" },
       { text: "**The resulting path** sits beneath the object store.", code: ".git/objects/5b/a786fcc93e8092831c01e71444b9baa2228a4f" },
-      "**The full identifier** is needed to determine this filename.",
-      "**A short hash** does not contain the whole filename.",
+      "**An abbreviated hash** is too short to determine the complete filename.",
     ],
   },
   {
     id: "why-256",
     heading: "Why are there 256 possible subfolders?",
     paragraphs: [
-      "**The first hexadecimal character** has 16 possible values.",
-      "**The second hexadecimal character** also has 16 possible values.",
-      { text: "**The number of pairs** is the product of those choices.", code: "16 × 16 = 256" },
+      { text: "**Two hexadecimal positions** provide this many possible prefixes.", code: "16 × 16 = 256" },
       "**The possible prefixes** range from 00 through ff.",
       "**Prefix subfolders** are created as needed.",
-      "**An empty repository** does not need all 256 prefix subfolders.",
       "**Many objects** can share the same two-character prefix.",
       "**The 256 prefixes** do not limit the repository to 256 objects.",
       "**This layout** spreads loose files across subfolders instead of one large directory.",
@@ -68,12 +62,16 @@ export const gitPlumbingSections: ArticleSection[] = [
   },
   {
     id: "inspect-storage",
-    heading: "Inspect your repository storage",
+    heading: "Try it yourself",
     paragraphs: [
-      "**Practice** uses the existing reading-list repository.",
+      "**Practice** continues inside your git-practice folder.",
+      { text: "**Locate the object store** from the root of that folder.", code: "git rev-parse --git-path objects" },
       { text: "**The current commit identifier** is printed in full by this command.", code: "git rev-parse HEAD" },
       "**Split your identifier** after its first two characters.",
       "**Combine those parts** with the object-store path to predict the loose-object location.",
+      "**Your file browser** can check whether that path exists.",
+      "**Hidden files** may need to be shown to see .git.",
+      "**Compressed object files** are not ordinary text files to edit.",
       { text: "**The storage report** counts loose and packed objects.", code: "git count-objects -v" },
       "**count** reports the number of loose objects.",
       "**in-pack** reports the number of objects stored in packs.",
@@ -86,7 +84,7 @@ export const gitPlumbingSections: ArticleSection[] = [
   },
   {
     id: "flashcards",
-    heading: "Recall the key ideas",
+    heading: "Flashcards",
     paragraphs: ["**Flashcards** check how a loose object maps to its path."],
     blocks: [{ type: "flashcards", title: "Git Plumbing", cards: [
       { question: "What does plumbing refer to in Git?", answer: "Lower-level tools for working with Git internals." },
@@ -100,7 +98,7 @@ export const gitPlumbingSections: ArticleSection[] = [
     id: "quick-check",
     heading: "Short test",
     paragraphs: [
-      "**Three questions** check your understanding of object storage.",
+      "**Choose an answer** for each object-storage question.",
       "**Missed questions** can be retried after your score.",
     ],
     blocks: [{ type: "quiz-mode", title: "Git Plumbing", questions: [
@@ -108,6 +106,11 @@ export const gitPlumbingSections: ArticleSection[] = [
         { text: "5b", correct: true, explanation: "The first two hash characters form the subfolder name." },
         { text: "5ba786", correct: false, explanation: "The directory prefix uses two characters, not six." },
         { text: "a786", correct: false, explanation: "Those characters begin the filename after the 5b prefix." },
+      ] },
+      { question: "Inside the prefix subfolder, what names the loose object file?", answers: [
+        { text: "The original project filename.", correct: false, explanation: "Object files use identifiers rather than working-tree filenames." },
+        { text: "The rest of the full hash after the first two characters.", correct: true, explanation: "The two-character folder and remaining filename together reconstruct the full identifier." },
+        { text: "The entire hash, including its first two characters.", correct: false, explanation: "The first two characters belong to the folder name." },
       ] },
       { question: "Does the 256-prefix layout limit a repository to 256 objects?", answers: [
         { text: "Yes, each subfolder can hold only one object.", correct: false, explanation: "Multiple loose objects can share a prefix subfolder." },
@@ -118,6 +121,11 @@ export const gitPlumbingSections: ArticleSection[] = [
         { text: "The commit must be lost.", correct: false, explanation: "Git may be reading the object from a packfile." },
         { text: "Git must have renamed the commit hash.", correct: false, explanation: "Packing does not change the object identifier." },
         { text: "The object is stored in a packfile.", correct: true, explanation: "Packed objects do not require separate loose files." },
+      ] },
+      { question: "A storage report shows count: 9, in-pack: 20, and packs: 1; what does count: 9 mean?", answers: [
+        { text: "There are nine commits in history.", correct: false, explanation: "The count includes loose objects of all types." },
+        { text: "There are nine packfiles.", correct: false, explanation: "The packs field reports one packfile in this example." },
+        { text: "There are nine loose objects.", correct: true, explanation: "The count field measures objects stored as separate loose files." },
       ] },
     ] }],
   },
