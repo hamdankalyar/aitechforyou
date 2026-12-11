@@ -1,8 +1,8 @@
 # Git course authoring
 
 - Publish one rebuilt lesson at a time, after the user approves the preceding lesson.
-- Repository, Status, Staging, Commit, Git log, Different Hashes, Git Plumbing, cat-file, and Trees and Blobs are implemented so far.
-- Storing Data is next; do not add it or later lessons without confirmation.
+- Repository, Status, Staging, Commit, Git log, Different Hashes, Git Plumbing, cat-file, Trees and Blobs, and Storing Data are implemented so far.
+- Config is next; do not add it or later lessons without confirmation.
 - Follow the topic order in the Notion export under `references/git/`.
 - Use source notes as background material; never mention Notion or the notebook on learner-facing pages.
 - The Repository source is the topic index at `references/git/Git/Repository 3aa74eaee48c8042acb5f7997285e7ca.html`.
@@ -16,6 +16,12 @@
 - The cat-file source is `references/git/Git/Internals/cat-file 3aa74eaee48c800aa525deeea431ceb5.html`.
 - The Trees and Blobs source is `references/git/Git/Internals/Trees and Blobs 3aa74eaee48c80169db5d4545fa3f58c.html`.
 - Its walkthrough source is `references/git/Git/Internals/Trees and Blobs/Inspecting Git Objects 3aa74eaee48c803a869feebb0f1e5d59.html`.
+- The Storing Data source is `references/git/Git/Internals/Storing Data 3aa74eaee48c80e2942adcf74176ce27.html`.
+- Its demo source is `references/git/Git/Internals/Storing Data/Git blob dedup demo 3aa74eaee48c8049a047e8134f2f4775.html`.
+- Its reference source is `references/git/Git/Internals/Storing Data/git refs heads 3ab74eaee48c80e9ba9ecde69cc661d6.html`.
+- Storing Data covers reuse across names and commits, compression versus snapshots, and local reference storage without reteaching object definitions.
+- Its practice adds and commits notes-copy.txt, then appends `Git reuses unchanged content.` to that copy and commits again.
+- The resulting practice history has four commits; notes.txt remains four lines and notes-copy.txt has five.
 - Trees and Blobs covers snapshot structure, tree entries, nested folders, and reading recorded file contents without reteaching cat-file options.
 - cat-file covers selecting an object and reading its type, contents, and size without reteaching commit fields or storage paths.
 - Git Plumbing covers object-store paths, loose-object filenames, prefix folders, and storage counts without repeating hash inputs.

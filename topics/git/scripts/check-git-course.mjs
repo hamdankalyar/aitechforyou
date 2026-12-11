@@ -15,6 +15,7 @@ import { gitDifferentHashesSections } from "../content/git-different-hashes-arti
 import { gitPlumbingSections } from "../content/git-plumbing-article.ts";
 import { gitCatFileSections } from "../content/git-cat-file-article.ts";
 import { gitTreesAndBlobsSections } from "../content/git-trees-and-blobs-article.ts";
+import { gitStoringDataSections } from "../content/git-storing-data-article.ts";
 import { gitCourseGroups } from "../content/git-course.ts";
 import { gitCourseRedirects } from "../content/git-course-redirects.ts";
 import ts from "typescript";
@@ -29,6 +30,7 @@ const lessonContent = [
   { slug: "git-plumbing", title: "Git Plumbing", sections: gitPlumbingSections },
   { slug: "git-cat-file", title: "cat-file", sections: gitCatFileSections },
   { slug: "git-trees-and-blobs", title: "Trees and Blobs", sections: gitTreesAndBlobsSections },
+  { slug: "git-storing-data", title: "Storing Data", sections: gitStoringDataSections },
 ];
 for (const { sections } of lessonContent) {
   const ids = sections.map(section => section.id);
@@ -294,6 +296,52 @@ try {
   assert.match(mergeGraph, /\|\//);
   assert.match(mergeGraph, /Add feature/);
   assert.match(mergeGraph, /Update notes/);
+
+  // Keep the Storing Data continuation separate from the earlier state fixtures.
+  const storagePractice = join(practice, "storage-demo");
+  mkdirSync(storagePractice);
+  const storageGit = (...args) => execFileSync("git", args, { cwd: storagePractice, encoding: "utf8", env: { ...process.env, LC_ALL: "C" } }).trim();
+  storageGit("init");
+  for (const [key, value] of Object.entries({ "core.autocrlf": "false", "commit.gpgSign": "false", "core.hooksPath": "disabled-hooks", "user.name": "Course Check", "user.email": "course@example.test" })) storageGit("config", key, value);
+  for (const [contents, message] of [[threeLines, "Record initial Git practice notes"], [fourLines, "Add a note about committing"]]) {
+    writeFileSync(join(storagePractice, "notes.txt"), `${contents}\n`);
+    storageGit("add", "notes.txt");
+    storageGit("commit", "-m", message);
+  }
+  writeFileSync(join(storagePractice, "notes-copy.txt"), readFileSync(join(storagePractice, "notes.txt")));
+  const fileHashes = storageGit("hash-object", "--no-filters", "notes.txt", "notes-copy.txt").split("\n");
+  assert.equal(fileHashes.length, 2);
+  assert.equal(fileHashes[0], fileHashes[1]);
+  assert.equal(storageGit("ls-files", "notes-copy.txt"), "", "Calculating identifiers must not stage the copy");
+  storageGit("add", "notes-copy.txt");
+  storageGit("commit", "-m", "Add a copy of the practice notes");
+  const reusedIds = storageGit("rev-parse", "HEAD~1:notes.txt", "HEAD:notes.txt", "HEAD:notes-copy.txt").split("\n");
+  assert.equal(reusedIds.length, 3);
+  assert.equal(new Set(reusedIds).size, 1, "Both names and commits share one blob identifier");
+  const rootIds = storageGit("rev-parse", "HEAD~1^{tree}", "HEAD^{tree}").split("\n");
+  assert.notEqual(rootIds[0], rootIds[1], "Adding a filename changes the root tree");
+  const fiveLines = `${fourLines}\nGit reuses unchanged content.`;
+  writeFileSync(join(storagePractice, "notes-copy.txt"), `${fiveLines}\n`);
+  storageGit("add", "notes-copy.txt");
+  storageGit("commit", "-m", "Update the copied notes");
+  const changedIds = storageGit("rev-parse", "HEAD~1:notes-copy.txt", "HEAD:notes-copy.txt").split("\n");
+  assert.notEqual(changedIds[0], changedIds[1]);
+  const unchangedIds = storageGit("rev-parse", "HEAD~1:notes.txt", "HEAD:notes.txt").split("\n");
+  assert.equal(unchangedIds[0], unchangedIds[1]);
+  assert.equal(storageGit("cat-file", "-p", "HEAD~1:notes-copy.txt"), fourLines);
+  assert.equal(storageGit("cat-file", "-p", "HEAD:notes-copy.txt"), fiveLines);
+  assert.equal(storageGit("rev-list", "--count", "HEAD"), "4");
+  assert.equal(storageGit("status", "--porcelain"), "");
+  const branchRef = storageGit("symbolic-ref", "HEAD");
+  assert.match(branchRef, /^refs\/heads\//);
+  const storageTip = storageGit("rev-parse", "HEAD");
+  assert.equal(readFileSync(join(storagePractice, ".git", branchRef), "utf8").trim(), storageTip);
+  storageGit("pack-refs", "--all");
+  assert.equal(storageGit("symbolic-ref", "HEAD"), branchRef);
+  assert.equal(storageGit("rev-parse", "HEAD"), storageTip);
+  storageGit("repack", "-ad");
+  assert.equal(storageGit("cat-file", "-p", changedIds[0]), fourLines);
+  assert.equal(storageGit("cat-file", "-p", changedIds[1]), fiveLines);
 
   // Confirm both supported format names and full identifier lengths independently.
   for (const format of ["sha1", "sha256"]) {

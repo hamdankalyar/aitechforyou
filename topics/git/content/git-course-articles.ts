@@ -9,6 +9,7 @@ import { gitDifferentHashesSections } from "./git-different-hashes-article";
 import { gitPlumbingSections } from "./git-plumbing-article";
 import { gitCatFileSections } from "./git-cat-file-article";
 import { gitTreesAndBlobsSections } from "./git-trees-and-blobs-article";
+import { gitStoringDataSections } from "./git-storing-data-article";
 
 function reviewSummary(sections: ArticleSection[]) {
   const blocks = sections.flatMap(section => section.blocks ?? []);
@@ -223,5 +224,31 @@ export const gitCourseArticles: Article[] = [{
   sources: [
     { title: "Git book · Tree and blob objects", url: "https://git-scm.com/book/en/v2/Git-Internals-Git-Objects" },
     { title: "Git · Selecting recorded paths", url: "https://git-scm.com/docs/gitrevisions" },
+  ],
+}, {
+  slug: "git-storing-data",
+  title: "Storing Data",
+  excerpt: "Prove how snapshots reuse unchanged content, compare a copied file before and after an edit, and explore storage savings.",
+  topic: "Git",
+  date: "Dec 11, 2026",
+  readTime: "6 min read",
+  accent: "coral",
+  number: "10",
+  series: {
+    title: gitCourseTitle,
+    order: 10,
+    hideSectionNumbers: true,
+    practiceTime: reviewSummary(gitStoringDataSections),
+    nextTitle: "Config",
+    nextDescription: "Understand Git settings and where they apply.",
+    exercise: { id: "try-it-yourself", label: "Compare stored versions" },
+    illustration: { line: "same contents → same blob", value: "reuse", notes: ["Keep each snapshot.", "Share unchanged data."] },
+  },
+  sections: gitStoringDataSections,
+  sources: [
+    { title: "Git · Calculating object identifiers", url: "https://git-scm.com/docs/git-hash-object" },
+    { title: "Git book · Compression and packfiles", url: "https://git-scm.com/book/en/v2/Git-Internals-Packfiles" },
+    { title: "Git · Symbolic references", url: "https://git-scm.com/docs/git-symbolic-ref" },
+    { title: "Git · Repository reference storage", url: "https://git-scm.com/docs/gitrepository-layout" },
   ],
 }];

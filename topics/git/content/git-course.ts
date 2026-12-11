@@ -15,6 +15,7 @@ export const gitCourseGroups = [
     { href: "/articles/git-plumbing" },
     { href: "/articles/git-cat-file" },
     { href: "/articles/git-trees-and-blobs" },
+    { href: "/articles/git-storing-data" },
   ] },
 ];
 
