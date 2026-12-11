@@ -8,6 +8,7 @@ import { gitLogSections } from "./git-log-article";
 import { gitDifferentHashesSections } from "./git-different-hashes-article";
 import { gitPlumbingSections } from "./git-plumbing-article";
 import { gitCatFileSections } from "./git-cat-file-article";
+import { gitTreesAndBlobsSections } from "./git-trees-and-blobs-article";
 
 function reviewSummary(sections: ArticleSection[]) {
   const blocks = sections.flatMap(section => section.blocks ?? []);
@@ -199,4 +200,28 @@ export const gitCourseArticles: Article[] = [{
   },
   sections: gitCatFileSections,
   sources: [{ title: "Git · cat-file reference", url: "https://git-scm.com/docs/git-cat-file" }],
+}, {
+  slug: "git-trees-and-blobs",
+  title: "Trees and Blobs",
+  excerpt: "Follow a commit through directory entries to recorded file contents, and see how trees represent nested folders.",
+  topic: "Git",
+  date: "Dec 11, 2026",
+  readTime: "5 min read",
+  accent: "coral",
+  number: "09",
+  series: {
+    title: gitCourseTitle,
+    order: 9,
+    hideSectionNumbers: true,
+    practiceTime: reviewSummary(gitTreesAndBlobsSections),
+    nextTitle: "Storing Data",
+    nextDescription: "Explore how Git stores snapshots while reusing unchanged data.",
+    exercise: { id: "try-it-yourself", label: "Explore recorded files" },
+    illustration: { line: "commit → tree → blob", value: "snapshot", notes: ["Follow the names.", "Read the contents."] },
+  },
+  sections: gitTreesAndBlobsSections,
+  sources: [
+    { title: "Git book · Tree and blob objects", url: "https://git-scm.com/book/en/v2/Git-Internals-Git-Objects" },
+    { title: "Git · Selecting recorded paths", url: "https://git-scm.com/docs/gitrevisions" },
+  ],
 }];

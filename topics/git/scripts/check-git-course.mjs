@@ -14,6 +14,7 @@ import { gitLogSections } from "../content/git-log-article.ts";
 import { gitDifferentHashesSections } from "../content/git-different-hashes-article.ts";
 import { gitPlumbingSections } from "../content/git-plumbing-article.ts";
 import { gitCatFileSections } from "../content/git-cat-file-article.ts";
+import { gitTreesAndBlobsSections } from "../content/git-trees-and-blobs-article.ts";
 import { gitCourseGroups } from "../content/git-course.ts";
 import { gitCourseRedirects } from "../content/git-course-redirects.ts";
 import ts from "typescript";
@@ -27,6 +28,7 @@ const lessonContent = [
   { slug: "git-different-hashes", title: "Different Hashes", sections: gitDifferentHashesSections },
   { slug: "git-plumbing", title: "Git Plumbing", sections: gitPlumbingSections },
   { slug: "git-cat-file", title: "cat-file", sections: gitCatFileSections },
+  { slug: "git-trees-and-blobs", title: "Trees and Blobs", sections: gitTreesAndBlobsSections },
 ];
 for (const { sections } of lessonContent) {
   const ids = sections.map(section => section.id);
@@ -207,8 +209,24 @@ try {
   assert.equal(git("rev-parse", "HEAD"), latestCommit, "Packing preserves object identifiers");
   checkCatFile();
   assert.match(git("status"), /nothing to commit, working tree clean/);
+  // Follow the exact commit -> tree -> blob walkthrough using copied identifiers.
+  const recordedTree = git("cat-file", "-p", "HEAD").match(/^tree ([0-9a-f]+)$/m)[1];
+  assert.equal(git("cat-file", "-t", recordedTree), "tree");
+  const treeEntry = git("cat-file", "-p", recordedTree).match(/^100644 blob ([0-9a-f]+)\tnotes\.txt$/);
+  assert.ok(treeEntry, "The practice tree associates notes.txt with a regular-file blob");
+  const recordedBlob = treeEntry[1];
+  assert.equal(git("cat-file", "-t", recordedBlob), "blob");
+  assert.equal(git("cat-file", "-p", recordedBlob), fourLines);
+  assert.equal(git("cat-file", "-p", "HEAD:notes.txt"), fourLines);
+  assert.equal(git("cat-file", "-t", "HEAD~1:notes.txt"), "blob");
+  assert.equal(git("cat-file", "-p", "HEAD~1:notes.txt"), threeLines);
+  assert.equal(git("rev-parse", "HEAD"), latestCommit);
+  assert.equal(git("show", ":notes.txt"), fourLines);
+  assert.equal(readFileSync(join(practice, "notes.txt"), "utf8"), `${fourLines}\n`);
   assert.doesNotMatch(git("status"), /notes\.txt/, "Unchanged committed files are omitted");
   writeFileSync(join(practice, "notes.txt"), "A later edit\n");
+  assert.equal(git("cat-file", "-p", "HEAD:notes.txt"), fourLines, "Working edits do not alter the recorded blob");
+  assert.equal(readFileSync(join(practice, "notes.txt"), "utf8"), "A later edit\n", "Reading a recorded path does not overwrite the working file");
   assert.match(git("status"), /Changes not staged for commit:[\s\S]*modified:\s+notes\.txt/);
   git("add", "notes.txt");
   writeFileSync(join(practice, "notes.txt"), "Another edit after staging\n");
@@ -248,6 +266,14 @@ try {
   assert.equal(git("rev-parse", "HEAD^{tree}"), preparedTree, "Amend includes newly staged contents");
   assert.equal(git("rev-parse", "HEAD^"), parentBeforeAmend, "Amend leaves the earlier history intact");
   assert.equal(git("rev-list", "--count", "HEAD"), countBeforeAmend);
+  // The fixture now contains src/child.txt; validate the illustrated subtree relationship.
+  const nestedRoot = git("cat-file", "-p", "HEAD^{tree}");
+  const subtreeId = nestedRoot.match(/^040000 tree ([0-9a-f]+)\tsrc$/m)[1];
+  assert.equal(git("cat-file", "-t", subtreeId), "tree");
+  const childBlobId = git("cat-file", "-p", subtreeId).match(/^100644 blob ([0-9a-f]+)\tchild\.txt$/)[1];
+  assert.equal(git("cat-file", "-t", childBlobId), "blob");
+  assert.equal(git("cat-file", "-p", childBlobId), "Nested file");
+  assert.equal(git("cat-file", "-p", "HEAD:src/child.txt"), "Nested file");
 
   // Verify the separate illustrative merge graph and its two parent identifiers.
   const baseBranch = git("branch", "--show-current");
