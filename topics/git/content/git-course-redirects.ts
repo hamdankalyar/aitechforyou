@@ -42,7 +42,7 @@ export const gitCourseRedirects = [
   },
   {
     "source": "/articles/your-branch-their-branch-and-origin-main",
-    "destination": "/courses/git",
+    "destination": "/articles/git-remote",
     "permanent": false
   },
   {

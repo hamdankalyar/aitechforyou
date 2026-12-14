@@ -21,6 +21,7 @@ import { gitBranchingSections } from "../content/git-branching-article.ts";
 import { gitMergingSections } from "../content/git-merging-article.ts";
 import { gitRebaseSections } from "../content/git-rebase-article.ts";
 import { gitResetSections } from "../content/git-reset-article.ts";
+import { gitRemotesSections } from "../content/git-remotes-article.ts";
 import { gitCourseGroups } from "../content/git-course.ts";
 import { gitCourseRedirects } from "../content/git-course-redirects.ts";
 import ts from "typescript";
@@ -41,6 +42,7 @@ const lessonContent = [
   { slug: "git-merge", title: "Git Merge", sections: gitMergingSections },
   { slug: "git-rebase", title: "Rebase", sections: gitRebaseSections },
   { slug: "git-reset", title: "Reset", sections: gitResetSections },
+  { slug: "git-remote", title: "Git Remote", sections: gitRemotesSections },
 ];
 for (const { sections } of lessonContent) {
   const ids = sections.map(section => section.id);
@@ -569,6 +571,33 @@ try {
   assert.equal(readFileSync(join(storagePractice, "rebase-note.txt"), "utf8"), draftText);
   storageGit("switch", "rebase-work");
   assert.equal(storageGit("status", "--porcelain"), "");
+
+  // Fetch from the disposable source into a separate empty receiving repository.
+  const receiver = join(practice, "remote-practice");
+  mkdirSync(receiver);
+  const receiverGit = (...args) => execFileSync("git", args, { cwd: receiver, encoding: "utf8", env: configEnv, stdio: "pipe" }).trim();
+  receiverGit("init");
+  const receiverHead = receiverGit("symbolic-ref", "HEAD");
+  receiverGit("remote", "add", "origin", "../storage-demo");
+  assert.match(receiverGit("remote", "-v"), /origin\s+\.\.\/storage-demo \(fetch\)/);
+  assert.match(receiverGit("remote", "-v"), /origin\s+\.\.\/storage-demo \(push\)/);
+  assert.equal(receiverGit("branch", "-r"), "");
+  receiverGit("fetch", "origin");
+  assert.equal(receiverGit("rev-parse", "origin/rebase-work"), newRefinement);
+  assert.equal(receiverGit("symbolic-ref", "HEAD"), receiverHead);
+  assert.throws(() => receiverGit("rev-parse", "--verify", "HEAD"), error => error.status !== 0);
+  assert.match(receiverGit("log", "--oneline", "-3", "origin/rebase-work"), /Refine the local note/);
+  assert.equal(receiverGit("log", "--format=%s", "-3", "origin/rebase-work"), "Refine the local note\nDraft a local note\nAdd a base update");
+  assert.equal(receiverGit("cat-file", "-p", "origin/rebase-work:rebase-note.txt"), refinedText.trim());
+  assert.equal(existsSync(join(receiver, "rebase-note.txt")), false);
+  assert.match(receiverGit("status"), /No commits yet/);
+  assert.equal(receiverGit("ls-files"), "");
+  receiverGit("remote", "remove", "origin");
+  assert.equal(receiverGit("remote", "-v"), "");
+  assert.equal(receiverGit("branch", "-r"), "");
+  assert.equal(storageGit("rev-parse", "HEAD"), newRefinement);
+  assert.equal(storageGit("status", "--porcelain"), "");
+  assert.equal(readFileSync(join(storagePractice, "rebase-note.txt"), "utf8"), refinedText);
 
   // Confirm both supported format names and full identifier lengths independently.
   for (const format of ["sha1", "sha256"]) {

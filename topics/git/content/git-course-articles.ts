@@ -15,6 +15,7 @@ import { gitBranchingSections } from "./git-branching-article";
 import { gitMergingSections } from "./git-merging-article";
 import { gitRebaseSections } from "./git-rebase-article";
 import { gitResetSections } from "./git-reset-article";
+import { gitRemotesSections } from "./git-remotes-article";
 
 function reviewSummary(sections: ArticleSection[]) {
   const blocks = sections.flatMap(section => section.blocks ?? []);
@@ -364,4 +365,29 @@ export const gitCourseArticles: Article[] = [{
   },
   sections: gitResetSections,
   sources: [{ title: "Git · Reset reference", url: "https://git-scm.com/docs/git-reset" }],
+}, {
+  slug: "git-remote",
+  title: "Git Remote",
+  excerpt: "Connect two repositories, fetch and inspect recorded history, and remove a connection without deleting its source.",
+  topic: "Git",
+  date: "Dec 14, 2026",
+  readTime: "6 min read",
+  accent: "coral",
+  number: "16",
+  series: {
+    title: gitCourseTitle,
+    order: 16,
+    hideSectionNumbers: true,
+    practiceTime: reviewSummary(gitRemotesSections),
+    nextTitle: "GitHub",
+    nextDescription: "Work with a repository hosted on GitHub.",
+    exercise: { id: "try-it-yourself", label: "Inspect fetched history" },
+    illustration: { line: "git fetch origin", value: "remote", notes: ["Connect repositories.", "Inspect their history."] },
+  },
+  sections: gitRemotesSections,
+  sources: [
+    { title: "Git · Remote connections", url: "https://git-scm.com/docs/git-remote" },
+    { title: "Git · Fetch reference", url: "https://git-scm.com/docs/git-fetch" },
+    { title: "Git · Pull reference", url: "https://git-scm.com/docs/git-pull" },
+  ],
 }];

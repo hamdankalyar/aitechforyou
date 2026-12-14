@@ -2,7 +2,10 @@
 
 - Publish one rebuilt lesson at a time, after the user approves the preceding lesson.
 - Repository, Status, Staging, Commit, Git log, Different Hashes, Git Plumbing, cat-file, Trees and Blobs, Storing Data, and Config are implemented so far.
-- Branching, Git Merge, Rebase, and Reset are also implemented; Git Remote is next and requires confirmation.
+- Branching, Git Merge, Rebase, Reset, and Git Remote are also implemented; GitHub is next and requires confirmation.
+- The Git Remote source is `references/git/Git/Git Remote 3ad74eaee48c80fab130da1b82d2c726.html` and its child exports, including Git pull vs git fetch.
+- Git Remote uses a new sibling remote-practice repository with origin pointing at ../git-practice; it fetches and inspects origin/rebase-work without checkout.
+- The exercise removes origin from the receiver, then returns to git-practice with its history and working state unchanged.
 - The Reset source is `references/git/Git/Reset 3ad74eaee48c801c85b5c463c39344c1.html` and its soft, hard, and comparison child exports.
 - Reset compares soft, default mixed, and hard behavior on reset-practice while rebase-work retains the original committed version.
 - The exercise ends back on rebase-work unchanged; reset-practice points to its parent draft commit with no new commits created.
