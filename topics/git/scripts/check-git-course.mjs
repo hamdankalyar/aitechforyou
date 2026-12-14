@@ -17,6 +17,7 @@ import { gitCatFileSections } from "../content/git-cat-file-article.ts";
 import { gitTreesAndBlobsSections } from "../content/git-trees-and-blobs-article.ts";
 import { gitStoringDataSections } from "../content/git-storing-data-article.ts";
 import { gitConfigSections } from "../content/git-config-article.ts";
+import { gitBranchingSections } from "../content/git-branching-article.ts";
 import { gitCourseGroups } from "../content/git-course.ts";
 import { gitCourseRedirects } from "../content/git-course-redirects.ts";
 import ts from "typescript";
@@ -33,6 +34,7 @@ const lessonContent = [
   { slug: "git-trees-and-blobs", title: "Trees and Blobs", sections: gitTreesAndBlobsSections },
   { slug: "git-storing-data", title: "Storing Data", sections: gitStoringDataSections },
   { slug: "git-config", title: "Config", sections: gitConfigSections },
+  { slug: "git-branching", title: "Branching", sections: gitBranchingSections },
 ];
 for (const { sections } of lessonContent) {
   const ids = sections.map(section => section.id);
@@ -408,6 +410,45 @@ try {
   configGit("-C", newConfigRepo, "config", "set", "--worktree", "scopecheck.value", "Worktree");
   assert.equal(configGit("-C", newConfigRepo, "config", "get", "scopecheck.value"), "Worktree");
   assert.equal(configGit("-C", newConfigRepo, "-c", "scopecheck.value=Command", "config", "get", "scopecheck.value"), "Command");
+
+  // Continue the four-commit practice through the Branching lesson.
+  const branchStart = storageGit("branch", "--show-current");
+  storageGit("switch", "-c", "notes-experiment");
+  assert.equal(storageGit("branch", "--show-current"), "notes-experiment");
+  assert.equal(storageGit("rev-parse", "HEAD"), storageTip);
+  writeFileSync(join(storagePractice, "branch-note.txt"), "This note belongs to my branch experiment.\n");
+  storageGit("add", "branch-note.txt");
+  storageGit("commit", "-m", "Add a branching note");
+  const experimentTip = storageGit("rev-parse", "HEAD");
+  assert.equal(storageGit("rev-parse", branchStart), storageTip);
+  assert.equal(storageGit("rev-list", "--count", "HEAD"), "5");
+  storageGit("switch", "-");
+  assert.equal(storageGit("branch", "--show-current"), branchStart);
+  assert.equal(existsSync(join(storagePractice, "branch-note.txt")), false);
+  storageGit("switch", "notes-experiment");
+  assert.equal(readFileSync(join(storagePractice, "branch-note.txt"), "utf8"), "This note belongs to my branch experiment.\n");
+  // A dirty edit that would be lost must block an ordinary switch.
+  writeFileSync(join(storagePractice, "branch-note.txt"), "An unfinished edit\n");
+  assert.throws(() => storageGit("switch", branchStart), error => error.status !== 0);
+  assert.equal(readFileSync(join(storagePractice, "branch-note.txt"), "utf8"), "An unfinished edit\n");
+  writeFileSync(join(storagePractice, "branch-note.txt"), "This note belongs to my branch experiment.\n");
+  // Compatible changes can follow the switch without being committed.
+  writeFileSync(join(storagePractice, "notes.txt"), `${fourLines}\nAn unfinished note\n`);
+  storageGit("switch", "-");
+  assert.equal(readFileSync(join(storagePractice, "notes.txt"), "utf8"), `${fourLines}\nAn unfinished note\n`);
+  writeFileSync(join(storagePractice, "notes.txt"), `${fourLines}\n`);
+  storageGit("branch", "-m", "notes-experiment", "notes-draft");
+  assert.equal(storageGit("rev-parse", "notes-draft"), experimentTip);
+  assert.equal(storageGit("branch", "--show-current"), branchStart);
+  storageGit("branch", "spare-notes");
+  assert.equal(storageGit("branch", "--show-current"), branchStart);
+  storageGit("branch", "-d", "spare-notes");
+  assert.throws(() => storageGit("branch", "-d", "notes-draft"), error => error.status !== 0);
+  assert.equal(storageGit("rev-parse", "notes-draft"), experimentTip);
+  assert.equal(storageGit("branch", "-r"), "");
+  assert.match(storageGit("branch", "-a"), /notes-draft/);
+  assert.equal(storageGit("status", "--porcelain"), "");
+  assert.equal(storageGit("rev-parse", "HEAD"), storageTip);
 
   // Confirm both supported format names and full identifier lengths independently.
   for (const format of ["sha1", "sha256"]) {

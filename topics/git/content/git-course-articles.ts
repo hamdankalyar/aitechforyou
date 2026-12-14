@@ -11,6 +11,7 @@ import { gitCatFileSections } from "./git-cat-file-article";
 import { gitTreesAndBlobsSections } from "./git-trees-and-blobs-article";
 import { gitStoringDataSections } from "./git-storing-data-article";
 import { gitConfigSections } from "./git-config-article";
+import { gitBranchingSections } from "./git-branching-article";
 
 function reviewSummary(sections: ArticleSection[]) {
   const blocks = sections.flatMap(section => section.blocks ?? []);
@@ -273,4 +274,28 @@ export const gitCourseArticles: Article[] = [{
   },
   sections: gitConfigSections,
   sources: [{ title: "Git · Configuration reference", url: "https://git-scm.com/docs/git-config" }],
+}, {
+  slug: "git-branching",
+  title: "Branching",
+  excerpt: "Create a separate line of work, switch between recorded versions, and manage branch names without losing your experiment.",
+  topic: "Git",
+  date: "Dec 14, 2026",
+  readTime: "7 min read",
+  accent: "coral",
+  number: "12",
+  series: {
+    title: gitCourseTitle,
+    order: 12,
+    hideSectionNumbers: true,
+    practiceTime: reviewSummary(gitBranchingSections),
+    nextTitle: "Git Merge",
+    nextDescription: "Bring the experiment's recorded work into your starting branch.",
+    exercise: { id: "try-it-yourself", label: "Try a separate branch" },
+    illustration: { line: "git switch -c notes-experiment", value: "branch", notes: ["Try a change.", "Keep work separate."] },
+  },
+  sections: gitBranchingSections,
+  sources: [
+    { title: "Git · Branch commands", url: "https://git-scm.com/docs/git-branch" },
+    { title: "Git · Switching branches", url: "https://git-scm.com/docs/git-switch" },
+  ],
 }];

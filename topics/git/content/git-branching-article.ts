@@ -1,0 +1,181 @@
+import type { ArticleSection } from "@/lib/articles";
+
+export const gitBranchingSections: ArticleSection[] = [
+  {
+    id: "separate-work",
+    heading: "Give an experiment its own branch",
+    paragraphs: [
+      "**A new branch** lets you record work without moving your starting branch.",
+      "**Creating it** adds a reference rather than copying the project directory.",
+      "**New commits** advance the branch you currently have checked out.",
+      { text: "**Branch references** were introduced in Storing Data.", block: { type: "link", text: "Review branch references if needed", href: "/articles/git-storing-data#branch-references" } },
+    ],
+  },
+  {
+    id: "list-branches",
+    heading: "Check your starting branch",
+    paragraphs: [
+      "**Practice** continues in git-practice after its four recorded commits.",
+      { text: "**Check for unfinished work** before starting this exercise.", code: "git status" },
+      "**A clean working tree** keeps the branch comparison easy to follow.",
+      { text: "**List local branches** with this command.", code: "git branch" },
+      "**The asterisk** marks the current branch.",
+      { text: "**Record its name** so you can recognize it later.", code: "git branch --show-current" },
+      "**Your starting name** may be main or master.",
+    ],
+  },
+  {
+    id: "create-branches",
+    heading: "Create only, or create and switch",
+    paragraphs: [
+      "**These three forms** create a branch at the current commit when no starting point is supplied.",
+      "**The table** compares alternatives rather than a sequence to run.",
+    ],
+    blocks: [{ type: "table", caption: "Creating a branch named experiment", columns: ["Command", "Result"], rows: [
+      ["git branch experiment", "Create the branch without switching"],
+      ["git switch -c experiment", "Create and switch to the branch"],
+      ["git checkout -b experiment", "Older create-and-switch form"],
+    ] }],
+  },
+  {
+    id: "try-it-yourself",
+    heading: "Try it yourself",
+    paragraphs: [
+      { text: "**Create your experiment branch** and switch to it.", code: "git switch -c notes-experiment" },
+      { text: "**Confirm the current name** before editing.", code: "git branch --show-current" },
+      "**Expected output** is notes-experiment.",
+      "**Create branch-note.txt** in your editor.",
+      { text: "**Save this line** inside the new file.", code: "This note belongs to my branch experiment." },
+      { text: "**Record the new file** using the familiar workflow.", code: 'git add branch-note.txt\ngit commit -m "Add a branching note"' },
+      { text: "**The resulting history** has one additional commit on the experiment branch.", code: "A -- B -- C -- D  (starting branch)\n               \\\n                E  (notes-experiment, HEAD)" },
+      "**The starting branch** remains at its previous commit.",
+    ],
+  },
+  {
+    id: "switch-back",
+    heading: "See the other branch's files",
+    paragraphs: [
+      { text: "**Return to your previous branch** after committing the experiment.", code: "git switch -" },
+      "**The dash** selects the previously checked-out branch.",
+      "**branch-note.txt** disappears because this branch's snapshot does not contain it.",
+      { text: "**Switch to the experiment again** to see the file return.", code: "git switch notes-experiment" },
+      "**Switching** updates tracked files to match the selected branch.",
+      "**Uncommitted changes** can travel between branches when compatible.",
+      "**Git** normally refuses a switch that would overwrite local changes.",
+      "**A branch switch** does not download or merge remote changes.",
+      { text: "**Return to your starting branch** before the next step.", code: "git switch -" },
+    ],
+  },
+  {
+    id: "rename-a-branch",
+    heading: "Rename without changing the work",
+    paragraphs: [
+      { text: "**Rename the experiment** while staying on your starting branch.", code: "git branch -m notes-experiment notes-draft" },
+      "**notes-draft** now names the same experiment commit.",
+      "**Renaming** does not merge its work into the current branch.",
+      "**The one-name form** git branch -m NEW_NAME renames the current branch.",
+      "**Case-only renames** can collide on case-insensitive filesystems.",
+      "**A distinct temporary name** avoids that collision when renaming in two steps.",
+      { text: "**Check the branch names** after the rename.", code: "git branch" },
+    ],
+  },
+  {
+    id: "delete-unused-branch",
+    heading: "Remove an unused branch",
+    paragraphs: [
+      { text: "**Create an unused label** at your current commit.", code: "git branch spare-notes" },
+      "**This command** leaves you on your starting branch.",
+      { text: "**Delete that unused label** with the checked form.", code: "git branch -d spare-notes" },
+      "**Without an upstream** -d requires the branch's work to be contained in the current history.",
+      "**With an upstream** the merged check uses that upstream instead.",
+      "**An upstream** is a configured branch used for tracking relationships.",
+      "**The -D option** bypasses the merged check.",
+      "**Forced deletion** can leave unmerged commits without their branch name.",
+      "**A checked-out branch** cannot be deleted with these commands.",
+      "**Keep notes-draft** for the next lesson's merge exercise.",
+    ],
+  },
+  {
+    id: "local-and-remote-names",
+    heading: "Recognize remote-tracking names",
+    paragraphs: [
+      "**A local branch** is the branch you can switch to and advance with commits.",
+      "**origin/main** usually names a locally stored record of the remote's main branch.",
+      "**That remote-tracking record** can be older than the remote's current state.",
+      { text: "**List remote-tracking branches** separately.", code: "git branch -r" },
+      "**Your practice repository** may have none.",
+      { text: "**List both categories** with this command.", code: "git branch -a" },
+      "**Creating a local branch** does not publish it to GitHub.",
+      "**Remote setup and synchronization** belong to the later Git Remote lessons.",
+    ],
+  },
+  {
+    id: "flashcards", heading: "Flashcards",
+    paragraphs: ["**Flashcards** check branch commands and their effects."],
+    blocks: [{ type: "flashcards", title: "Branching", cards: [
+      { question: "Does git branch experiment switch branches?", answer: "No, it only creates the branch." },
+      { question: "Which command creates and switches to a new branch?", answer: "git switch -c followed by the new branch name." },
+      { question: "Which branch advances when you make a normal commit?", answer: "The branch currently checked out." },
+      { question: "What does git switch - select?", answer: "The previously checked-out branch." },
+      { question: "What does git branch -m old-name new-name do?", answer: "Renames the branch while preserving the commit it names." },
+      { question: "How does -D differ from -d when deleting a branch?", answer: "-D bypasses the merged check that -d performs." },
+      { question: "Does creating a local branch publish it remotely?", answer: "No, publishing is a separate action." },
+    ] }],
+  },
+  {
+    id: "quick-check", heading: "Short test",
+    paragraphs: ["**Choose an answer** for each branching scenario.", "**Missed questions** can be retried after your score."],
+    blocks: [{ type: "quiz-mode", title: "Branching", questions: [
+      { question: "You run git branch experiment while on main; which branch remains current?", answers: [
+        { text: "main", correct: true, explanation: "Creating a branch with git branch does not switch to it." },
+        { text: "experiment", correct: false, explanation: "Use switch to select the new branch." },
+        { text: "Both branches at once.", correct: false, explanation: "This working tree still has one current branch." },
+      ] },
+      { question: "Which command creates notes-experiment and immediately switches to it?", answers: [
+        { text: "git branch -m notes-experiment", correct: false, explanation: "The -m option renames a branch." },
+        { text: "git switch -c notes-experiment", correct: true, explanation: "The -c option creates the branch before switching." },
+        { text: "git switch notes-experiment", correct: false, explanation: "In this local practice, the branch must already exist without -c." },
+      ] },
+      { question: "After the experiment commit, where does the starting branch point?", answers: [
+        { text: "At the new experiment commit.", correct: false, explanation: "The commit advances the checked-out experiment branch." },
+        { text: "Nowhere because it was replaced.", correct: false, explanation: "Creating another branch preserves the starting branch." },
+        { text: "At its original commit.", correct: true, explanation: "The starting branch was not advanced by the experiment." },
+      ] },
+      { question: "Why does branch-note.txt disappear when you switch back after committing it?", answers: [
+        { text: "The selected snapshot does not contain that file.", correct: true, explanation: "Switching back to notes-experiment restores its recorded file." },
+        { text: "Git erased the experiment commit.", correct: false, explanation: "The experiment branch still references that commit." },
+        { text: "Git downloaded an empty version from GitHub.", correct: false, explanation: "Switching branches does not download changes." },
+      ] },
+      { question: "What happens to compatible uncommitted edits when switching branches?", answers: [
+        { text: "They are automatically committed.", correct: false, explanation: "Switching does not create a commit." },
+        { text: "They can remain in the working tree on the selected branch.", correct: true, explanation: "Uncommitted work is not automatically confined to the branch where editing began." },
+        { text: "They are always deleted.", correct: false, explanation: "Ordinary switching protects edits that would be overwritten." },
+      ] },
+      { question: "What does renaming notes-experiment to notes-draft do?", answers: [
+        { text: "Merges its changes into the starting branch.", correct: false, explanation: "Renaming does not combine histories." },
+        { text: "Creates another copy of the project folder.", correct: false, explanation: "The operation changes a branch name." },
+        { text: "Changes the branch name while retaining its tip commit.", correct: true, explanation: "The recorded work remains reachable through the new name." },
+      ] },
+      { question: "An unmerged branch without an upstream is refused by -d; what is the reason?", answers: [
+        { text: "Its work is not fully contained in the current history.", correct: true, explanation: "The check protects work that has not been integrated into the current branch." },
+        { text: "Git requires every local branch to be uploaded first.", correct: false, explanation: "Local deletion does not require uploading a branch." },
+        { text: "The branch must be renamed first.", correct: false, explanation: "A different name does not change the merged check." },
+      ] },
+      { question: "What does git branch -r list?", answers: [
+        { text: "Only the current local branch.", correct: false, explanation: "Use --show-current for its name." },
+        { text: "Locally stored remote-tracking branches.", correct: true, explanation: "This is the local record, not a live query to the remote server." },
+        { text: "Newly downloaded commits.", correct: false, explanation: "Listing branches does not fetch data." },
+      ] },
+    ] }],
+  },
+  {
+    id: "remember", heading: "Remember",
+    paragraphs: [
+      "**Creating and switching** are separate actions unless you use a combined command.",
+      "**Commits** advance the currently checked-out branch.",
+      "**Switching** selects another branch's recorded files.",
+      "**Renaming** preserves the branch's work.",
+      "**Checked deletion** helps protect unmerged work.",
+    ],
+  },
+];

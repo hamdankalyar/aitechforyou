@@ -27,7 +27,7 @@ export const gitCourseRedirects = [
   },
   {
     "source": "/articles/branches-are-labels-that-move",
-    "destination": "/courses/git",
+    "destination": "/articles/git-branching",
     "permanent": false
   },
   {

@@ -20,6 +20,9 @@ export const gitCourseGroups = [
   { id: "config", title: "Config", lessons: [
     { href: "/articles/git-config" },
   ] },
+  { id: "branching", title: "Branching", lessons: [
+    { href: "/articles/git-branching" },
+  ] },
 ];
 
 export function getGitCourseLessons(articles: Article[]) {

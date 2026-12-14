@@ -2,7 +2,11 @@
 
 - Publish one rebuilt lesson at a time, after the user approves the preceding lesson.
 - Repository, Status, Staging, Commit, Git log, Different Hashes, Git Plumbing, cat-file, Trees and Blobs, Storing Data, and Config are implemented so far.
-- Branching is next; do not add it or later lessons without confirmation.
+- Branching is also implemented; Git Merge is next and requires confirmation.
+- The Branching source is `references/git/Git/Branching 3ab74eaee48c800e96ece6322c227e90.html` and its child exports under `references/git/Git/Branching/`.
+- Branching covers local creation, switching, renaming, checked deletion, and recognizing remote-tracking names.
+- The source's remote tracking, pull, hard reset, and force-push workflows are reserved for later Remote and Reset lessons.
+- Branching finishes on the original four-commit branch with a separate `notes-draft` branch containing `Add a branching note` and branch-note.txt.
 - Follow the topic order in the Notion export under `references/git/`.
 - Use source notes as background material; never mention Notion or the notebook on learner-facing pages.
 - The Repository source is the topic index at `references/git/Git/Repository 3aa74eaee48c8042acb5f7997285e7ca.html`.
