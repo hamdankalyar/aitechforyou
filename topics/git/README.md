@@ -2,7 +2,11 @@
 
 - Publish one rebuilt lesson at a time, after the user approves the preceding lesson.
 - Repository, Status, Staging, Commit, Git log, Different Hashes, Git Plumbing, cat-file, Trees and Blobs, Storing Data, and Config are implemented so far.
-- Branching and Git Merge are also implemented; Rebase is next and requires confirmation.
+- Branching, Git Merge, and Rebase are also implemented; Reset is next and requires confirmation.
+- The Rebase source is `references/git/Git/Rebase 3ad74eaee48c80b896daffb2eb5cb421.html` and its When to Use Rebase child export.
+- Rebase creates rebase-work with two rebase-note.txt commits and rebase-base with one base-update.txt commit from the previous eight-commit tip.
+- The exercise replays rebase-work onto rebase-base and finishes on rebase-work with eleven reachable commits; the original branch stays unchanged.
+- Rebase covers replay direction, new identifiers, private versus shared history, and paused-rebase controls without reteaching merge mechanics.
 - The Git Merge source is `references/git/Git/Git Merge 3ac74eaee48c80648ae1c9fda57f30bf.html` and its Merge Commit and Fast-Forward Merge child exports.
 - Git Merge integrates notes-draft with --ff-only, then creates divergent merge-plan.txt and merge-summary.txt commits and merges merge-example.
 - The receiving branch ends with eight reachable commits and both new files; notes-draft and merge-example remain at their source tips.

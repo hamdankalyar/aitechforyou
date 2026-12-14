@@ -62,7 +62,7 @@ export const gitCourseRedirects = [
   },
   {
     "source": "/articles/merge-versus-rebase",
-    "destination": "/courses/git",
+    "destination": "/articles/git-rebase",
     "permanent": false
   },
   {

@@ -19,6 +19,7 @@ import { gitStoringDataSections } from "../content/git-storing-data-article.ts";
 import { gitConfigSections } from "../content/git-config-article.ts";
 import { gitBranchingSections } from "../content/git-branching-article.ts";
 import { gitMergingSections } from "../content/git-merging-article.ts";
+import { gitRebaseSections } from "../content/git-rebase-article.ts";
 import { gitCourseGroups } from "../content/git-course.ts";
 import { gitCourseRedirects } from "../content/git-course-redirects.ts";
 import ts from "typescript";
@@ -37,6 +38,7 @@ const lessonContent = [
   { slug: "git-config", title: "Config", sections: gitConfigSections },
   { slug: "git-branching", title: "Branching", sections: gitBranchingSections },
   { slug: "git-merge", title: "Git Merge", sections: gitMergingSections },
+  { slug: "git-rebase", title: "Rebase", sections: gitRebaseSections },
 ];
 for (const { sections } of lessonContent) {
   const ids = sections.map(section => section.id);
@@ -485,6 +487,41 @@ try {
   assert.match(mergedGraph, /Add merge summary/);
   assert.match(storageGit("merge", "merge-example"), /Already up to date/);
   assert.equal(storageGit("rev-parse", "HEAD"), mergedTip);
+  assert.equal(storageGit("status", "--porcelain"), "");
+
+  // Replay two local commits onto a new base while preserving the original merged branch.
+  storageGit("switch", "-c", "rebase-work");
+  writeFileSync(join(storagePractice, "rebase-note.txt"), "Draft a local change.\n");
+  storageGit("add", "rebase-note.txt");
+  storageGit("commit", "-m", "Draft a local note");
+  const oldDraft = storageGit("rev-parse", "HEAD");
+  writeFileSync(join(storagePractice, "rebase-note.txt"), "Draft a local change.\nRefine the local change.\n");
+  storageGit("add", "rebase-note.txt");
+  storageGit("commit", "-m", "Refine the local note");
+  const oldRefinement = storageGit("rev-parse", "HEAD");
+  storageGit("switch", "-");
+  assert.equal(storageGit("rev-parse", "HEAD"), mergedTip);
+  storageGit("switch", "-c", "rebase-base");
+  writeFileSync(join(storagePractice, "base-update.txt"), "The base has a new update.\n");
+  storageGit("add", "base-update.txt");
+  storageGit("commit", "-m", "Add a base update");
+  const rebaseBase = storageGit("rev-parse", "HEAD");
+  storageGit("switch", "rebase-work");
+  assert.equal(storageGit("rev-parse", "HEAD~1", "HEAD"), `${oldDraft}\n${oldRefinement}`);
+  storageGit("rebase", "rebase-base");
+  assert.equal(storageGit("branch", "--show-current"), "rebase-work");
+  const newDraft = storageGit("rev-parse", "HEAD~1");
+  const newRefinement = storageGit("rev-parse", "HEAD");
+  assert.notEqual(newDraft, oldDraft);
+  assert.notEqual(newRefinement, oldRefinement);
+  assert.equal(storageGit("show", "-s", "--format=%P", newDraft), rebaseBase);
+  assert.equal(storageGit("show", "-s", "--format=%P", newRefinement), newDraft);
+  assert.equal(storageGit("rev-parse", "HEAD~2", "rebase-base"), `${rebaseBase}\n${rebaseBase}`);
+  assert.equal(storageGit("rev-parse", branchStart), mergedTip);
+  assert.equal(storageGit("rev-list", "--count", "HEAD"), "11");
+  assert.equal(storageGit("log", "--format=%s", "-3"), "Refine the local note\nDraft a local note\nAdd a base update");
+  assert.equal(readFileSync(join(storagePractice, "rebase-note.txt"), "utf8"), "Draft a local change.\nRefine the local change.\n");
+  assert.equal(readFileSync(join(storagePractice, "base-update.txt"), "utf8"), "The base has a new update.\n");
   assert.equal(storageGit("status", "--porcelain"), "");
 
   // Confirm both supported format names and full identifier lengths independently.

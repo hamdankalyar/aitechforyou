@@ -13,6 +13,7 @@ import { gitStoringDataSections } from "./git-storing-data-article";
 import { gitConfigSections } from "./git-config-article";
 import { gitBranchingSections } from "./git-branching-article";
 import { gitMergingSections } from "./git-merging-article";
+import { gitRebaseSections } from "./git-rebase-article";
 
 function reviewSummary(sections: ArticleSection[]) {
   const blocks = sections.flatMap(section => section.blocks ?? []);
@@ -320,4 +321,25 @@ export const gitCourseArticles: Article[] = [{
   },
   sections: gitMergingSections,
   sources: [{ title: "Git · Merge reference", url: "https://git-scm.com/docs/git-merge" }],
+}, {
+  slug: "git-rebase",
+  title: "Rebase",
+  excerpt: "Replay private work onto an updated base and compare the resulting commit identifiers and parent chain.",
+  topic: "Git",
+  date: "Dec 14, 2026",
+  readTime: "6 min read",
+  accent: "coral",
+  number: "14",
+  series: {
+    title: gitCourseTitle,
+    order: 14,
+    hideSectionNumbers: true,
+    practiceTime: reviewSummary(gitRebaseSections),
+    nextTitle: "Reset",
+    nextDescription: "Understand how resetting affects the branch, staging area, and working files.",
+    exercise: { id: "try-it-yourself", label: "Replay your local work" },
+    illustration: { line: "git rebase rebase-base", value: "replay", notes: ["Use a newer base.", "Compare the history."] },
+  },
+  sections: gitRebaseSections,
+  sources: [{ title: "Git · Rebase reference", url: "https://git-scm.com/docs/git-rebase" }],
 }];
