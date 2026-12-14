@@ -22,6 +22,7 @@ import { gitMergingSections } from "../content/git-merging-article.ts";
 import { gitRebaseSections } from "../content/git-rebase-article.ts";
 import { gitResetSections } from "../content/git-reset-article.ts";
 import { gitRemotesSections } from "../content/git-remotes-article.ts";
+import { gitGithubSections } from "../content/git-github-article.ts";
 import { gitCourseGroups } from "../content/git-course.ts";
 import { gitCourseRedirects } from "../content/git-course-redirects.ts";
 import ts from "typescript";
@@ -43,6 +44,7 @@ const lessonContent = [
   { slug: "git-rebase", title: "Rebase", sections: gitRebaseSections },
   { slug: "git-reset", title: "Reset", sections: gitResetSections },
   { slug: "git-remote", title: "Git Remote", sections: gitRemotesSections },
+  { slug: "git-github", title: "GitHub", sections: gitGithubSections },
 ];
 for (const { sections } of lessonContent) {
   const ids = sections.map(section => section.id);
@@ -598,6 +600,77 @@ try {
   assert.equal(storageGit("rev-parse", "HEAD"), newRefinement);
   assert.equal(storageGit("status", "--porcelain"), "");
   assert.equal(readFileSync(join(storagePractice, "rebase-note.txt"), "utf8"), refinedText);
+
+  // Verify the publishing workflow against a local bare remote, without GitHub access.
+  const hosted = join(practice, "github-host.git");
+  const publisher = join(practice, "github-practice");
+  const reviewer = join(practice, "github-reviewer");
+  const githubGit = (cwd, ...args) => execFileSync("git", args, { cwd, encoding: "utf8", env: configEnv, stdio: "pipe" }).trim();
+  githubGit(practice, "init", "--bare", "--initial-branch=main", hosted);
+  mkdirSync(publisher);
+  const publishGit = (...args) => githubGit(publisher, ...args);
+  publishGit("init", "-b", "main");
+  for (const [key, value] of [["user.name", "Course Check"], ["user.email", "course@example.test"], ["core.autocrlf", "false"], ["commit.gpgSign", "false"], ["core.hooksPath", "disabled-hooks"]]) {
+    publishGit("config", key, value);
+  }
+  const initialReadme = "# GitHub practice\n";
+  const reviewedReadme = `${initialReadme}This repository is for Git practice.\n`;
+  writeFileSync(join(publisher, "README.md"), initialReadme);
+  publishGit("add", "README.md");
+  publishGit("commit", "-m", "Start GitHub practice");
+  const publishedStart = publishGit("rev-parse", "HEAD");
+  publishGit("remote", "add", "origin", hosted);
+  publishGit("push", "-u", "origin", "main");
+  assert.equal(githubGit(hosted, "rev-parse", "main"), publishedStart);
+  assert.equal(publishGit("rev-parse", "--abbrev-ref", "main@{upstream}"), "origin/main");
+  assert.match(publishGit("branch", "-vv"), /\[origin\/main\]/);
+  publishGit("branch", "--unset-upstream", "main");
+  publishGit("push", "origin", "main");
+  assert.throws(() => publishGit("rev-parse", "--abbrev-ref", "main@{upstream}"), error => error.status !== 0);
+  publishGit("branch", "--set-upstream-to=origin/main", "main");
+  publishGit("switch", "-c", "improve-readme");
+  writeFileSync(join(publisher, "README.md"), reviewedReadme);
+  publishGit("add", "README.md");
+  publishGit("commit", "-m", "Describe the practice repository");
+  const featureTip = publishGit("rev-parse", "HEAD");
+  publishGit("push", "-u", "origin", "improve-readme");
+  assert.equal(publishGit("rev-parse", "--abbrev-ref", "improve-readme@{upstream}"), "origin/improve-readme");
+  assert.equal(githubGit(hosted, "rev-parse", "improve-readme"), featureTip);
+  assert.equal(githubGit(hosted, "rev-parse", "main"), publishedStart, "Publishing a feature must not merge it");
+  // Represent the reviewed merge with another checkout; this does not test GitHub's UI.
+  githubGit(practice, "clone", hosted, reviewer);
+  const reviewGit = (...args) => githubGit(reviewer, ...args);
+  for (const [key, value] of [["user.name", "Course Check"], ["user.email", "course@example.test"], ["core.autocrlf", "false"], ["commit.gpgSign", "false"], ["core.hooksPath", "disabled-hooks"]]) {
+    reviewGit("config", key, value);
+  }
+  reviewGit("merge", "--no-ff", "--no-edit", "origin/improve-readme");
+  reviewGit("push", "origin", "main");
+  const reviewedTip = reviewGit("rev-parse", "HEAD");
+  assert.equal(publishGit("rev-parse", "main"), publishedStart, "The hosted merge must not automatically change local main");
+  publishGit("switch", "main");
+  publishGit("pull", "--ff-only");
+  assert.equal(publishGit("rev-parse", "HEAD"), reviewedTip);
+  assert.equal(publishGit("status", "--porcelain"), "");
+  assert.equal(readFileSync(join(publisher, "README.md"), "utf8"), reviewedReadme);
+  assert.match(publishGit("branch", "-vv"), /\[origin\/main\]/);
+  publishGit("push", "origin", "--delete", "improve-readme");
+  assert.throws(() => githubGit(hosted, "rev-parse", "--verify", "refs/heads/improve-readme"), error => error.status !== 0);
+  assert.equal(publishGit("rev-parse", "improve-readme"), featureTip, "Remote deletion must preserve the local branch");
+  assert.equal(githubGit(hosted, "show", "main:README.md"), reviewedReadme.trim());
+  // An explicitly named pull still integrates into the current branch, not local main.
+  publishGit("switch", "improve-readme");
+  publishGit("pull", "--ff-only", "origin", "main");
+  assert.equal(publishGit("branch", "--show-current"), "improve-readme");
+  assert.equal(publishGit("rev-parse", "HEAD"), reviewedTip);
+  // Fast-forward-only integration must refuse a real divergence without losing local work.
+  publishGit("switch", "-c", "pull-refusal");
+  publishGit("commit", "--allow-empty", "-m", "Keep a local practice commit");
+  const localOnlyTip = publishGit("rev-parse", "HEAD");
+  reviewGit("commit", "--allow-empty", "-m", "Add a remote practice commit");
+  reviewGit("push", "origin", "main");
+  assert.throws(() => publishGit("pull", "--ff-only", "origin", "main"), error => error.status !== 0);
+  assert.equal(publishGit("rev-parse", "HEAD"), localOnlyTip);
+  assert.equal(publishGit("status", "--porcelain"), "");
 
   // Confirm both supported format names and full identifier lengths independently.
   for (const format of ["sha1", "sha256"]) {

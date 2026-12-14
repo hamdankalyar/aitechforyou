@@ -2,7 +2,13 @@
 
 - Publish one rebuilt lesson at a time, after the user approves the preceding lesson.
 - Repository, Status, Staging, Commit, Git log, Different Hashes, Git Plumbing, cat-file, Trees and Blobs, Storing Data, and Config are implemented so far.
-- Branching, Git Merge, Rebase, Reset, and Git Remote are also implemented; GitHub is next and requires confirmation.
+- Branching, Git Merge, Rebase, Reset, Git Remote, and GitHub are also implemented; Gitignore is next and requires confirmation.
+- The GitHub source is `references/git/Git/Github 3bd74eaee48c808da92afd5d9d035f48.html` and its push, pull, pull request, and remote deletion child exports.
+- GitHub uses a separate sibling github-practice repository with a private empty GitHub counterpart.
+- Its exercise publishes main and improve-readme, reviews and merges a pull request, then pulls main with --ff-only.
+- The exercise ends on main in github-practice with the merged README description; the local improve-readme branch remains available.
+- GitHub covers upstream setup and current-branch pull behavior without repeating remote setup or merge definitions.
+- Offline checks use a disposable bare remote to verify the Git workflow; authentication and GitHub review screens require hosted interaction.
 - The Git Remote source is `references/git/Git/Git Remote 3ad74eaee48c80fab130da1b82d2c726.html` and its child exports, including Git pull vs git fetch.
 - Git Remote uses a new sibling remote-practice repository with origin pointing at ../git-practice; it fetches and inspects origin/rebase-work without checkout.
 - The exercise removes origin from the receiver, then returns to git-practice with its history and working state unchanged.

@@ -16,6 +16,7 @@ import { gitMergingSections } from "./git-merging-article";
 import { gitRebaseSections } from "./git-rebase-article";
 import { gitResetSections } from "./git-reset-article";
 import { gitRemotesSections } from "./git-remotes-article";
+import { gitGithubSections } from "./git-github-article";
 
 function reviewSummary(sections: ArticleSection[]) {
   const blocks = sections.flatMap(section => section.blocks ?? []);
@@ -389,5 +390,33 @@ export const gitCourseArticles: Article[] = [{
     { title: "Git · Remote connections", url: "https://git-scm.com/docs/git-remote" },
     { title: "Git · Fetch reference", url: "https://git-scm.com/docs/git-fetch" },
     { title: "Git · Pull reference", url: "https://git-scm.com/docs/git-pull" },
+  ],
+}, {
+  slug: "git-github",
+  title: "GitHub",
+  excerpt: "Publish a practice repository, set upstream tracking, review a pull request, and pull the merged result back to your computer.",
+  topic: "Git",
+  date: "Dec 14, 2026",
+  readTime: "8 min read",
+  accent: "coral",
+  number: "17",
+  series: {
+    title: gitCourseTitle,
+    order: 17,
+    hideSectionNumbers: true,
+    practiceTime: reviewSummary(gitGithubSections),
+    nextTitle: "Gitignore",
+    nextDescription: "Choose which untracked files Git should leave out of routine tracking.",
+    exercise: { id: "try-it-yourself", label: "Publish a reviewed change" },
+    illustration: { line: "git push -u origin main", value: "publish", notes: ["Share a branch.", "Review its changes."] },
+  },
+  sections: gitGithubSections,
+  sources: [
+    { title: "GitHub · Publish an existing local project", url: "https://docs.github.com/en/migrations/importing-source-code/using-the-command-line-to-import-source-code/adding-locally-hosted-code-to-github" },
+    { title: "GitHub · HTTPS authentication", url: "https://docs.github.com/en/get-started/git-basics/caching-your-github-credentials-in-git" },
+    { title: "GitHub · Create a pull request", url: "https://docs.github.com/en/pull-requests/how-tos/create-pull-requests/creating-a-pull-request" },
+    { title: "Git · Push reference", url: "https://git-scm.com/docs/git-push" },
+    { title: "Git · Pull reference", url: "https://git-scm.com/docs/git-pull" },
+    { title: "Git · Branch tracking", url: "https://git-scm.com/docs/git-branch" },
   ],
 }];

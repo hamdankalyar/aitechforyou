@@ -35,6 +35,9 @@ export const gitCourseGroups = [
   { id: "remote", title: "Git Remote", lessons: [
     { href: "/articles/git-remote" },
   ] },
+  { id: "github", title: "GitHub", lessons: [
+    { href: "/articles/git-github" },
+  ] },
 ];
 
 export function getGitCourseLessons(articles: Article[]) {

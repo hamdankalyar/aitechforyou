@@ -47,7 +47,7 @@ export const gitCourseRedirects = [
   },
   {
     "source": "/articles/push-pull-and-the-upstream-connection",
-    "destination": "/courses/git",
+    "destination": "/articles/git-github",
     "permanent": false
   },
   {
