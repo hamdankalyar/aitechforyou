@@ -23,6 +23,7 @@ import { gitRebaseSections } from "../content/git-rebase-article.ts";
 import { gitResetSections } from "../content/git-reset-article.ts";
 import { gitRemotesSections } from "../content/git-remotes-article.ts";
 import { gitGithubSections } from "../content/git-github-article.ts";
+import { gitGitignoreSections } from "../content/git-gitignore-article.ts";
 import { gitCourseGroups } from "../content/git-course.ts";
 import { gitCourseRedirects } from "../content/git-course-redirects.ts";
 import ts from "typescript";
@@ -45,6 +46,7 @@ const lessonContent = [
   { slug: "git-reset", title: "Reset", sections: gitResetSections },
   { slug: "git-remote", title: "Git Remote", sections: gitRemotesSections },
   { slug: "git-github", title: "GitHub", sections: gitGithubSections },
+  { slug: "git-gitignore", title: "Gitignore", sections: gitGitignoreSections },
 ];
 for (const { sections } of lessonContent) {
   const ids = sections.map(section => section.id);
@@ -671,6 +673,59 @@ try {
   assert.throws(() => publishGit("pull", "--ff-only", "origin", "main"), error => error.status !== 0);
   assert.equal(publishGit("rev-parse", "HEAD"), localOnlyTip);
   assert.equal(publishGit("status", "--porcelain"), "");
+
+  // Continue Gitignore from the local main branch left by the publishing exercise.
+  publishGit("switch", "main");
+  publishGit("config", "core.excludesFile", "");
+  assert.equal(publishGit("rev-parse", "HEAD"), reviewedTip);
+  const reportOriginal = "Generated practice report.\n";
+  const reportUpdated = `${reportOriginal}Updated practice report.\n`;
+  writeFileSync(join(publisher, "report.txt"), reportOriginal);
+  publishGit("add", "report.txt");
+  publishGit("commit", "-m", "Record a sample report");
+  const rootIgnore = "# Practice rules\n*.txt\n!names.txt\n/main.py\nnode_modules/\n.env\nsecure/\n";
+  const nestedIgnore = "!guide.txt\n*.tmp\n";
+  writeFileSync(join(publisher, ".gitignore"), rootIgnore);
+  mkdirSync(join(publisher, "docs"));
+  writeFileSync(join(publisher, "docs", ".gitignore"), nestedIgnore);
+  const ignoredSamples = ["scratch.txt", "main.py", "docs/draft.txt", "docs/debug.tmp"];
+  const eligibleSamples = ["names.txt", "docs/main.py", "docs/guide.txt", "debug.tmp"];
+  for (const path of [...ignoredSamples, ...eligibleSamples]) writeFileSync(join(publisher, path), "Practice file.\n");
+  const ordinaryStatus = publishGit("status", "--short", "--untracked-files=all").split("\n");
+  const ignoredStatus = publishGit("status", "--short", "--ignored", "--untracked-files=all").split("\n");
+  for (const path of ignoredSamples) {
+    assert.ok(!ordinaryStatus.includes(`?? ${path}`), `${path} is hidden by ordinary status`);
+    assert.ok(ignoredStatus.includes(`!! ${path}`), `${path} is explicitly shown as ignored`);
+  }
+  for (const path of eligibleSamples) assert.ok(ordinaryStatus.includes(`?? ${path}`), `${path} remains eligible`);
+  assert.equal(publishGit("check-ignore", "-v", "scratch.txt", "docs/debug.tmp", "docs/guide.txt"), ".gitignore:2:*.txt\tscratch.txt\ndocs/.gitignore:2:*.tmp\tdocs/debug.tmp\ndocs/.gitignore:1:!guide.txt\tdocs/guide.txt");
+  // Verify the rule-order and excluded-parent examples before restoring the exercise rules.
+  writeFileSync(join(publisher, ".gitignore"), "!names.txt\n*.txt\n");
+  assert.equal(publishGit("check-ignore", "names.txt"), "names.txt");
+  writeFileSync(join(publisher, ".gitignore"), "secure/\n!secure/example.txt\n");
+  mkdirSync(join(publisher, "secure"));
+  writeFileSync(join(publisher, "secure", "example.txt"), "Practice file.\n");
+  assert.match(publishGit("check-ignore", "-v", "secure/example.txt"), /^\.gitignore:1:secure\//);
+  writeFileSync(join(publisher, ".gitignore"), rootIgnore);
+  assert.equal(publishGit("check-ignore", "node_modules/example.js", "docs/node_modules/example.js", ".env"), "node_modules/example.js\ndocs/node_modules/example.js\n.env");
+  writeFileSync(join(publisher, "report.txt"), reportUpdated);
+  assert.equal(publishGit("status", "--short", "--", "report.txt"), "M report.txt", "Tracked changes remain visible despite matching *.txt");
+  publishGit("rm", "--cached", "report.txt");
+  assert.equal(readFileSync(join(publisher, "report.txt"), "utf8"), reportUpdated);
+  publishGit("add", ".");
+  const stagedIgnoreChanges = publishGit("diff", "--cached", "--name-status").split("\n");
+  assert.equal(stagedIgnoreChanges.length, 7);
+  assert.ok(stagedIgnoreChanges.includes("D\treport.txt"));
+  for (const path of [".gitignore", "docs/.gitignore", ...eligibleSamples]) assert.ok(stagedIgnoreChanges.includes(`A\t${path}`));
+  assert.equal(publishGit("ls-files", "report.txt"), "", "Ordinary add must not re-add the ignored report");
+  publishGit("commit", "-m", "Add ignore rules for practice files");
+  assert.equal(publishGit("status", "--porcelain"), "");
+  assert.equal(publishGit("rev-list", "--count", `${reviewedTip}..HEAD`), "2");
+  assert.equal(publishGit("ls-files").split("\n").length, 7, "README plus the six practice additions remain tracked");
+  assert.equal(publishGit("show", "HEAD~1:report.txt"), reportOriginal.trim());
+  assert.equal(readFileSync(join(publisher, "report.txt"), "utf8"), reportUpdated);
+  assert.equal(readFileSync(join(publisher, "README.md"), "utf8"), reviewedReadme);
+  for (const path of ignoredSamples) assert.ok(existsSync(join(publisher, path)), "Ignored samples remain on disk");
 
   // Confirm both supported format names and full identifier lengths independently.
   for (const format of ["sha1", "sha256"]) {

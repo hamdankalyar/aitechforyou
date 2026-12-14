@@ -22,7 +22,7 @@ export const gitCourseRedirects = [
   },
   {
     "source": "/articles/teach-git-what-to-ignore",
-    "destination": "/courses/git",
+    "destination": "/articles/git-gitignore",
     "permanent": false
   },
   {

@@ -17,6 +17,7 @@ import { gitRebaseSections } from "./git-rebase-article";
 import { gitResetSections } from "./git-reset-article";
 import { gitRemotesSections } from "./git-remotes-article";
 import { gitGithubSections } from "./git-github-article";
+import { gitGitignoreSections } from "./git-gitignore-article";
 
 function reviewSummary(sections: ArticleSection[]) {
   const blocks = sections.flatMap(section => section.blocks ?? []);
@@ -418,5 +419,30 @@ export const gitCourseArticles: Article[] = [{
     { title: "Git · Push reference", url: "https://git-scm.com/docs/git-push" },
     { title: "Git · Pull reference", url: "https://git-scm.com/docs/git-pull" },
     { title: "Git · Branch tracking", url: "https://git-scm.com/docs/git-branch" },
+  ],
+}, {
+  slug: "git-gitignore",
+  title: "Gitignore",
+  excerpt: "Write ignore patterns, apply folder-specific exceptions, and stop tracking a practice file while keeping its local copy.",
+  topic: "Git",
+  date: "Dec 14, 2026",
+  readTime: "7 min read",
+  accent: "coral",
+  number: "18",
+  series: {
+    title: gitCourseTitle,
+    order: 18,
+    hideSectionNumbers: true,
+    practiceTime: reviewSummary(gitGitignoreSections),
+    nextTitle: "Fork",
+    nextDescription: "Create your own hosted copy of another repository for contributions.",
+    exercise: { id: "try-it-yourself", label: "Check your ignore rules" },
+    illustration: { line: "*.txt · !names.txt", value: "ignore", notes: ["Write a pattern.", "Check its scope."] },
+  },
+  sections: gitGitignoreSections,
+  sources: [
+    { title: "Git · Ignore patterns", url: "https://git-scm.com/docs/gitignore" },
+    { title: "Git · Check ignore rules", url: "https://git-scm.com/docs/git-check-ignore" },
+    { title: "Git · Remove index entries", url: "https://git-scm.com/docs/git-rm" },
   ],
 }];

@@ -2,7 +2,12 @@
 
 - Publish one rebuilt lesson at a time, after the user approves the preceding lesson.
 - Repository, Status, Staging, Commit, Git log, Different Hashes, Git Plumbing, cat-file, Trees and Blobs, Storing Data, and Config are implemented so far.
-- Branching, Git Merge, Rebase, Reset, Git Remote, and GitHub are also implemented; Gitignore is next and requires confirmation.
+- Branching, Git Merge, Rebase, Reset, Git Remote, GitHub, and Gitignore are also implemented; Fork is next and requires confirmation.
+- The Gitignore source is `references/git/Git/Gitignore 3bd74eaee48c8087a085dc4d6c5c71ba.html` and its Nested gitignore and Patterns child exports.
+- Gitignore covers pattern order, anchors, exceptions, nested scope, diagnostics, and already-tracked files without repeating staging definitions.
+- Its practice continues on main in github-practice and adds two local commits: a sample report followed by ignore rules and eligible sample files.
+- The final snapshot excludes report.txt while its edited working copy remains ignored on disk; earlier report contents remain in history.
+- The practice commits root and docs/.gitignore files with names.txt, docs/main.py, docs/guide.txt, and debug.tmp; README.md stays unchanged.
 - The GitHub source is `references/git/Git/Github 3bd74eaee48c808da92afd5d9d035f48.html` and its push, pull, pull request, and remote deletion child exports.
 - GitHub uses a separate sibling github-practice repository with a private empty GitHub counterpart.
 - Its exercise publishes main and improve-readme, reviews and merges a pull request, then pulls main with --ff-only.
