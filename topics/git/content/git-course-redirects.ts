@@ -32,7 +32,7 @@ export const gitCourseRedirects = [
   },
   {
     "source": "/articles/how-git-brings-two-branches-together",
-    "destination": "/courses/git",
+    "destination": "/articles/git-merge",
     "permanent": false
   },
   {

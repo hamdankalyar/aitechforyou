@@ -1,0 +1,153 @@
+import type { ArticleSection } from "@/lib/articles";
+
+export const gitMergingSections: ArticleSection[] = [
+  {
+    id: "merge-direction", heading: "Choose the receiving branch",
+    paragraphs: [
+      "**git merge** incorporates another history into the currently checked-out branch.",
+      "**The branch argument** identifies the history to bring in.",
+      "**The source branch** keeps its name and tip after this operation.",
+      { text: "**This lesson** continues the experiment prepared in Branching.", block: { type: "link", text: "Review the branch exercise if needed", href: "/articles/git-branching#try-it-yourself" } },
+      { text: "**Check the receiving branch** inside git-practice.", code: "git branch --show-current" },
+      "**Your starting branch** should be current rather than notes-draft.",
+      "**Its name** may be main or master.",
+      { text: "**Check for unfinished work** before merging.", code: "git status" },
+      "**Begin with a clean working tree** for these exercises.",
+    ],
+  },
+  {
+    id: "fast-forward", heading: "Bring in the existing experiment",
+    paragraphs: [
+      "**Your starting branch** has no new commits since notes-draft was created.",
+      "**A fast-forward** can move it directly to the experiment's commit.",
+      { text: "**Merge the experiment** while requiring that simple update.", code: "git merge --ff-only notes-draft" },
+      "**--ff-only** refuses the operation if a fast-forward is impossible.",
+      "**The output** should report Fast-forward.",
+      "**branch-note.txt** now appears on your starting branch.",
+      "**No extra merge commit** is created.",
+      { text: "**Both branch names** now identify the same commit.", code: "Before: A -- B -- C -- D  (starting branch)\n                       \\\n                        E  (notes-draft)\n\nAfter:  A -- B -- C -- D -- E  (starting branch, notes-draft)" },
+      { text: "**Verify the matching tips** with this command.", code: "git rev-parse HEAD notes-draft" },
+      "**The two output lines** should match.",
+    ],
+  },
+  {
+    id: "diverged-histories", heading: "Understand a merge commit",
+    paragraphs: [
+      "**Divergence** occurs when both branches gain commits beyond their shared starting point.",
+      "**A fast-forward** cannot connect those separate tips.",
+      "**The merge base** is a best common ancestor used to compare the two sides.",
+      "**Git** combines changes made since that shared base.",
+      "**A two-branch merge commit** records the combined result with two parents.",
+      "**Its first parent** is the receiving branch's previous tip.",
+      "**Its second parent** is the merged-in branch's tip.",
+      { text: "**This graph** shows the histories connected by M.", code: "      F ---------+  (merge-example)\n     /            \\\nE --+              M  (starting branch)\n     \\            /\n      G ----------+" },
+      "**F and G** remain in history after the merge.",
+    ],
+  },
+  {
+    id: "try-it-yourself", heading: "Try it yourself",
+    paragraphs: [
+      { text: "**Start another example branch** from the newly integrated history.", code: "git switch -c merge-example" },
+      { text: "**Create merge-plan.txt** with this line in your editor.", code: "Plan a merge example." },
+      { text: "**Record the plan** on the example branch.", code: 'git add merge-plan.txt\ngit commit -m "Add merge plan"' },
+      { text: "**Return to the receiving branch** before making its separate change.", code: "git switch -" },
+      { text: "**Create merge-summary.txt** with this line.", code: "Combine two lines of work." },
+      { text: "**Record the summary** on your starting branch.", code: 'git add merge-summary.txt\ngit commit -m "Add merge summary"' },
+      "**The two branches** now have separate commits beyond their common base.",
+      { text: "**Merge the example branch** into the current branch.", code: "git merge --no-ff --no-edit merge-example" },
+      "**--no-ff** requests a merge commit even when a fast-forward would otherwise be possible.",
+      "**--no-edit** accepts Git's generated merge message.",
+      "**Both new files** should now exist on the receiving branch.",
+      "**This example** uses separate filenames so Git can combine the changes automatically.",
+    ],
+  },
+  {
+    id: "verify-the-merge", heading: "Verify both histories were retained",
+    paragraphs: [
+      { text: "**Inspect the new connection** with the familiar graph view.", code: "git log --oneline --graph --parents -4" },
+      "**The newest row** contains the merge identifier followed by two parent identifiers.",
+      "**The summary commit** is the first parent in this exercise.",
+      "**The plan commit** is the second parent.",
+      { text: "**Check the finished state** after inspecting the files.", code: "git status" },
+      "**The working tree** should be clean.",
+      { text: "**Repeat the merge** to see what already-integrated history means.", code: "git merge merge-example" },
+      "**Already up to date** means that history is already included in the current branch.",
+      "**No additional commit** is created by this repeated merge.",
+    ],
+  },
+  {
+    id: "when-a-merge-stops", heading: "Recognize a merge that needs help",
+    paragraphs: [
+      "**A conflict** occurs when Git cannot automatically reconcile changes.",
+      "**The merge pauses** before creating its final commit.",
+      "**git status** identifies paths needing attention.",
+      { text: "**Cancel an in-progress merge** if you need to return to the pre-merge state.", code: "git merge --abort" },
+      "**Starting with unfinished edits** can prevent abort from fully restoring those edits.",
+      "**This command** is for an unfinished merge rather than undoing a successful one.",
+      "**Conflict resolution** will be covered in its own lesson.",
+    ],
+  },
+  {
+    id: "flashcards", heading: "Flashcards",
+    paragraphs: ["**Flashcards** check merge direction and outcomes."],
+    blocks: [{ type: "flashcards", title: "Git Merge", cards: [
+      { question: "Which branch receives a git merge operation?", answer: "The currently checked-out branch." },
+      { question: "When can Git fast-forward the receiving branch?", answer: "When its current tip is an ancestor of the incoming tip." },
+      { question: "Does a fast-forward create a merge commit?", answer: "No, it moves the receiving branch to an existing commit." },
+      { question: "What is the merge base?", answer: "A best common ancestor used to compare the two histories." },
+      { question: "What are the two parents of this merge commit?", answer: "The receiving branch's former tip and the merged-in branch's tip, in that order." },
+      { question: "What does Already up to date mean?", answer: "The requested history is already included in the current branch." },
+      { question: "What is git merge --abort used for?", answer: "Canceling an unfinished merge and attempting to restore the pre-merge state." },
+    ] }],
+  },
+  {
+    id: "quick-check", heading: "Short test",
+    paragraphs: ["**Choose an answer** for each merge scenario.", "**Missed questions** can be retried after your score."],
+    blocks: [{ type: "quiz-mode", title: "Git Merge", questions: [
+      { question: "You are on main and run git merge notes-draft; which branch receives the work?", answers: [
+        { text: "notes-draft", correct: false, explanation: "The argument supplies the incoming history." },
+        { text: "main", correct: true, explanation: "The currently checked-out branch receives the result." },
+        { text: "Both branch tips must move.", correct: false, explanation: "The source branch's tip remains unchanged." },
+      ] },
+      { question: "The receiving tip is an ancestor of the incoming tip; what can --ff-only do?", answers: [
+        { text: "Move the receiving branch to the incoming tip.", correct: true, explanation: "The history can be integrated without a new commit." },
+        { text: "Create a two-parent commit.", correct: false, explanation: "A fast-forward does not create a merge commit." },
+        { text: "Delete the incoming branch.", correct: false, explanation: "Merging does not delete the source branch." },
+      ] },
+      { question: "Both branches have unique commits; what happens with --ff-only?", answers: [
+        { text: "It discards the receiving branch's commits.", correct: false, explanation: "This option does not replace diverged history." },
+        { text: "It silently creates a merge commit.", correct: false, explanation: "The option permits only a fast-forward." },
+        { text: "It refuses the merge.", correct: true, explanation: "Diverged tips cannot be connected by moving forward along one history." },
+      ] },
+      { question: "Which commits are the parents of the example's merge commit?", answers: [
+        { text: "The summary commit first, then the plan commit.", correct: true, explanation: "The receiving tip is the first parent and the incoming tip is the second." },
+        { text: "The merge base twice.", correct: false, explanation: "The parents are the branch tips being connected." },
+        { text: "Only the plan commit.", correct: false, explanation: "This two-branch merge commit connects both tips." },
+      ] },
+      { question: "Why does Git compare the branches against a merge base?", answers: [
+        { text: "To rename both branches.", correct: false, explanation: "Merging does not require changing their names." },
+        { text: "To identify changes made on each side since shared history.", correct: true, explanation: "The common ancestor supplies a baseline for combining those changes." },
+        { text: "To remove the earlier commits.", correct: false, explanation: "A merge retains the connected histories." },
+      ] },
+      { question: "Repeating the successful merge reports Already up to date; what changed?", answers: [
+        { text: "Git added another merge commit.", correct: false, explanation: "The incoming history is already included." },
+        { text: "Git deleted merge-example.", correct: false, explanation: "The source branch remains available." },
+        { text: "No additional commit was needed.", correct: true, explanation: "Repeating the same integration does not duplicate its commits." },
+      ] },
+      { question: "A merge pauses with conflicts; what is --abort intended to do?", answers: [
+        { text: "Cancel that unfinished merge.", correct: true, explanation: "It attempts to restore the pre-merge state." },
+        { text: "Undo any previously completed merge.", correct: false, explanation: "Abort applies to an in-progress merge." },
+        { text: "Choose the incoming files automatically.", correct: false, explanation: "Abort cancels the attempt rather than choosing a winning side." },
+      ] },
+    ] }],
+  },
+  {
+    id: "remember", heading: "Remember",
+    paragraphs: [
+      "**The current branch** receives the merged history.",
+      "**Fast-forwarding** adds no extra commit.",
+      "**A two-branch merge commit** connects both tips through two parents.",
+      "**A conflict** pauses the merge for attention.",
+    ],
+  },
+];

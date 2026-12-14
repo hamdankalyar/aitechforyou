@@ -12,6 +12,7 @@ import { gitTreesAndBlobsSections } from "./git-trees-and-blobs-article";
 import { gitStoringDataSections } from "./git-storing-data-article";
 import { gitConfigSections } from "./git-config-article";
 import { gitBranchingSections } from "./git-branching-article";
+import { gitMergingSections } from "./git-merging-article";
 
 function reviewSummary(sections: ArticleSection[]) {
   const blocks = sections.flatMap(section => section.blocks ?? []);
@@ -298,4 +299,25 @@ export const gitCourseArticles: Article[] = [{
     { title: "Git · Branch commands", url: "https://git-scm.com/docs/git-branch" },
     { title: "Git · Switching branches", url: "https://git-scm.com/docs/git-switch" },
   ],
+}, {
+  slug: "git-merge",
+  title: "Git Merge",
+  excerpt: "Integrate your branch experiment, compare fast-forwarding with a merge commit, and verify that both histories are retained.",
+  topic: "Git",
+  date: "Dec 14, 2026",
+  readTime: "7 min read",
+  accent: "coral",
+  number: "13",
+  series: {
+    title: gitCourseTitle,
+    order: 13,
+    hideSectionNumbers: true,
+    practiceTime: reviewSummary(gitMergingSections),
+    nextTitle: "Rebase",
+    nextDescription: "Explore another way to integrate a line of work.",
+    exercise: { id: "try-it-yourself", label: "Connect two histories" },
+    illustration: { line: "git merge notes-draft", value: "merge", notes: ["Bring work together.", "Keep both histories."] },
+  },
+  sections: gitMergingSections,
+  sources: [{ title: "Git · Merge reference", url: "https://git-scm.com/docs/git-merge" }],
 }];

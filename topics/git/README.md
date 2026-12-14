@@ -2,7 +2,11 @@
 
 - Publish one rebuilt lesson at a time, after the user approves the preceding lesson.
 - Repository, Status, Staging, Commit, Git log, Different Hashes, Git Plumbing, cat-file, Trees and Blobs, Storing Data, and Config are implemented so far.
-- Branching is also implemented; Git Merge is next and requires confirmation.
+- Branching and Git Merge are also implemented; Rebase is next and requires confirmation.
+- The Git Merge source is `references/git/Git/Git Merge 3ac74eaee48c80648ae1c9fda57f30bf.html` and its Merge Commit and Fast-Forward Merge child exports.
+- Git Merge integrates notes-draft with --ff-only, then creates divergent merge-plan.txt and merge-summary.txt commits and merges merge-example.
+- The receiving branch ends with eight reachable commits and both new files; notes-draft and merge-example remain at their source tips.
+- The merge lesson introduces the merge base, parent order, repeat-merge behavior, and conflict abort without teaching conflict resolution.
 - The Branching source is `references/git/Git/Branching 3ab74eaee48c800e96ece6322c227e90.html` and its child exports under `references/git/Git/Branching/`.
 - Branching covers local creation, switching, renaming, checked deletion, and recognizing remote-tracking names.
 - The source's remote tracking, pull, hard reset, and force-push workflows are reserved for later Remote and Reset lessons.

@@ -18,6 +18,7 @@ import { gitTreesAndBlobsSections } from "../content/git-trees-and-blobs-article
 import { gitStoringDataSections } from "../content/git-storing-data-article.ts";
 import { gitConfigSections } from "../content/git-config-article.ts";
 import { gitBranchingSections } from "../content/git-branching-article.ts";
+import { gitMergingSections } from "../content/git-merging-article.ts";
 import { gitCourseGroups } from "../content/git-course.ts";
 import { gitCourseRedirects } from "../content/git-course-redirects.ts";
 import ts from "typescript";
@@ -35,6 +36,7 @@ const lessonContent = [
   { slug: "git-storing-data", title: "Storing Data", sections: gitStoringDataSections },
   { slug: "git-config", title: "Config", sections: gitConfigSections },
   { slug: "git-branching", title: "Branching", sections: gitBranchingSections },
+  { slug: "git-merge", title: "Git Merge", sections: gitMergingSections },
 ];
 for (const { sections } of lessonContent) {
   const ids = sections.map(section => section.id);
@@ -449,6 +451,41 @@ try {
   assert.match(storageGit("branch", "-a"), /notes-draft/);
   assert.equal(storageGit("status", "--porcelain"), "");
   assert.equal(storageGit("rev-parse", "HEAD"), storageTip);
+
+  // Continue the branch exercise through fast-forward and diverged merges.
+  assert.match(storageGit("merge", "--ff-only", "notes-draft"), /Fast-forward/);
+  assert.equal(storageGit("rev-parse", "HEAD"), experimentTip);
+  assert.equal(storageGit("rev-parse", "notes-draft"), experimentTip);
+  assert.equal(storageGit("rev-list", "--count", "HEAD"), "5");
+  assert.ok(existsSync(join(storagePractice, "branch-note.txt")));
+  storageGit("switch", "-c", "merge-example");
+  writeFileSync(join(storagePractice, "merge-plan.txt"), "Plan a merge example.\n");
+  storageGit("add", "merge-plan.txt");
+  storageGit("commit", "-m", "Add merge plan");
+  const planTip = storageGit("rev-parse", "HEAD");
+  storageGit("switch", "-");
+  assert.equal(storageGit("branch", "--show-current"), branchStart);
+  writeFileSync(join(storagePractice, "merge-summary.txt"), "Combine two lines of work.\n");
+  storageGit("add", "merge-summary.txt");
+  storageGit("commit", "-m", "Add merge summary");
+  const summaryTip = storageGit("rev-parse", "HEAD");
+  assert.equal(storageGit("merge-base", "HEAD", "merge-example"), experimentTip);
+  assert.throws(() => storageGit("merge", "--ff-only", "merge-example"), error => error.status !== 0);
+  assert.equal(storageGit("rev-parse", "HEAD"), summaryTip);
+  storageGit("merge", "--no-ff", "--no-edit", "merge-example");
+  const mergedTip = storageGit("rev-parse", "HEAD");
+  assert.equal(storageGit("show", "-s", "--format=%P", "HEAD"), `${summaryTip} ${planTip}`);
+  assert.equal(storageGit("rev-parse", "merge-example"), planTip);
+  assert.equal(storageGit("rev-parse", "notes-draft"), experimentTip);
+  assert.equal(storageGit("rev-list", "--count", "HEAD"), "8");
+  assert.equal(readFileSync(join(storagePractice, "merge-plan.txt"), "utf8"), "Plan a merge example.\n");
+  assert.equal(readFileSync(join(storagePractice, "merge-summary.txt"), "utf8"), "Combine two lines of work.\n");
+  const mergedGraph = storageGit("log", "--oneline", "--graph", "--parents", "-4");
+  assert.match(mergedGraph, /Add merge plan/);
+  assert.match(mergedGraph, /Add merge summary/);
+  assert.match(storageGit("merge", "merge-example"), /Already up to date/);
+  assert.equal(storageGit("rev-parse", "HEAD"), mergedTip);
+  assert.equal(storageGit("status", "--porcelain"), "");
 
   // Confirm both supported format names and full identifier lengths independently.
   for (const format of ["sha1", "sha256"]) {
