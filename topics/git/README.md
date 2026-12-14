@@ -2,7 +2,10 @@
 
 - Publish one rebuilt lesson at a time, after the user approves the preceding lesson.
 - Repository, Status, Staging, Commit, Git log, Different Hashes, Git Plumbing, cat-file, Trees and Blobs, Storing Data, and Config are implemented so far.
-- Branching, Git Merge, and Rebase are also implemented; Reset is next and requires confirmation.
+- Branching, Git Merge, Rebase, and Reset are also implemented; Git Remote is next and requires confirmation.
+- The Reset source is `references/git/Git/Reset 3ad74eaee48c801c85b5c463c39344c1.html` and its soft, hard, and comparison child exports.
+- Reset compares soft, default mixed, and hard behavior on reset-practice while rebase-work retains the original committed version.
+- The exercise ends back on rebase-work unchanged; reset-practice points to its parent draft commit with no new commits created.
 - The Rebase source is `references/git/Git/Rebase 3ad74eaee48c80b896daffb2eb5cb421.html` and its When to Use Rebase child export.
 - Rebase creates rebase-work with two rebase-note.txt commits and rebase-base with one base-update.txt commit from the previous eight-commit tip.
 - The exercise replays rebase-work onto rebase-base and finishes on rebase-work with eleven reachable commits; the original branch stays unchanged.

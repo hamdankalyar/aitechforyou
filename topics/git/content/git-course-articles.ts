@@ -14,6 +14,7 @@ import { gitConfigSections } from "./git-config-article";
 import { gitBranchingSections } from "./git-branching-article";
 import { gitMergingSections } from "./git-merging-article";
 import { gitRebaseSections } from "./git-rebase-article";
+import { gitResetSections } from "./git-reset-article";
 
 function reviewSummary(sections: ArticleSection[]) {
   const blocks = sections.flatMap(section => section.blocks ?? []);
@@ -342,4 +343,25 @@ export const gitCourseArticles: Article[] = [{
   },
   sections: gitRebaseSections,
   sources: [{ title: "Git · Rebase reference", url: "https://git-scm.com/docs/git-rebase" }],
+}, {
+  slug: "git-reset",
+  title: "Reset",
+  excerpt: "Compare soft, mixed, and hard reset on a separate practice branch while keeping the original committed work available.",
+  topic: "Git",
+  date: "Dec 14, 2026",
+  readTime: "6 min read",
+  accent: "coral",
+  number: "15",
+  series: {
+    title: gitCourseTitle,
+    order: 15,
+    hideSectionNumbers: true,
+    practiceTime: reviewSummary(gitResetSections),
+    nextTitle: "Git Remote",
+    nextDescription: "Connect your local repository with another repository.",
+    exercise: { id: "try-it-yourself", label: "Compare reset results" },
+    illustration: { line: "soft · mixed · hard", value: "reset", notes: ["Choose the target.", "Choose what changes."] },
+  },
+  sections: gitResetSections,
+  sources: [{ title: "Git · Reset reference", url: "https://git-scm.com/docs/git-reset" }],
 }];

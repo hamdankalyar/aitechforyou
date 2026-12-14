@@ -29,6 +29,9 @@ export const gitCourseGroups = [
   { id: "rebase", title: "Rebase", lessons: [
     { href: "/articles/git-rebase" },
   ] },
+  { id: "reset", title: "Reset", lessons: [
+    { href: "/articles/git-reset" },
+  ] },
 ];
 
 export function getGitCourseLessons(articles: Article[]) {

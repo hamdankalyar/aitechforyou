@@ -20,6 +20,7 @@ import { gitConfigSections } from "../content/git-config-article.ts";
 import { gitBranchingSections } from "../content/git-branching-article.ts";
 import { gitMergingSections } from "../content/git-merging-article.ts";
 import { gitRebaseSections } from "../content/git-rebase-article.ts";
+import { gitResetSections } from "../content/git-reset-article.ts";
 import { gitCourseGroups } from "../content/git-course.ts";
 import { gitCourseRedirects } from "../content/git-course-redirects.ts";
 import ts from "typescript";
@@ -39,6 +40,7 @@ const lessonContent = [
   { slug: "git-branching", title: "Branching", sections: gitBranchingSections },
   { slug: "git-merge", title: "Git Merge", sections: gitMergingSections },
   { slug: "git-rebase", title: "Rebase", sections: gitRebaseSections },
+  { slug: "git-reset", title: "Reset", sections: gitResetSections },
 ];
 for (const { sections } of lessonContent) {
   const ids = sections.map(section => section.id);
@@ -522,6 +524,50 @@ try {
   assert.equal(storageGit("log", "--format=%s", "-3"), "Refine the local note\nDraft a local note\nAdd a base update");
   assert.equal(readFileSync(join(storagePractice, "rebase-note.txt"), "utf8"), "Draft a local change.\nRefine the local change.\n");
   assert.equal(readFileSync(join(storagePractice, "base-update.txt"), "utf8"), "The base has a new update.\n");
+  assert.equal(storageGit("status", "--porcelain"), "");
+
+  // Compare the reset modes only on the disposable practice branch.
+  const draftText = "Draft a local change.\n";
+  const refinedText = `${draftText}Refine the local change.\n`;
+  storageGit("switch", "-c", "reset-practice");
+  storageGit("reset", "--soft", "HEAD~1");
+  assert.equal(storageGit("rev-parse", "HEAD"), newDraft);
+  assert.equal(storageGit("rev-parse", "rebase-work"), newRefinement);
+  assert.equal(storageGit("show", ":rebase-note.txt"), refinedText.trim());
+  assert.equal(readFileSync(join(storagePractice, "rebase-note.txt"), "utf8"), refinedText);
+  assert.equal(storageGit("status", "--porcelain"), "M  rebase-note.txt");
+  storageGit("reset");
+  assert.equal(storageGit("rev-parse", "HEAD"), newDraft);
+  assert.equal(storageGit("show", ":rebase-note.txt"), draftText.trim());
+  assert.equal(readFileSync(join(storagePractice, "rebase-note.txt"), "utf8"), refinedText);
+  assert.equal(storageGit("status", "--porcelain"), "M rebase-note.txt");
+  storageGit("reset", "--hard", "HEAD");
+  assert.equal(readFileSync(join(storagePractice, "rebase-note.txt"), "utf8"), draftText);
+  assert.equal(storageGit("status", "--porcelain"), "");
+  storageGit("switch", "rebase-work");
+  assert.equal(readFileSync(join(storagePractice, "rebase-note.txt"), "utf8"), refinedText);
+  assert.equal(storageGit("rev-parse", "HEAD"), newRefinement);
+  assert.equal(storageGit("rev-parse", "reset-practice"), newDraft);
+  assert.equal(storageGit("rev-list", "--count", "HEAD"), "11");
+
+  // Verify soft reset preserves existing unstaged edits, not just the clean-start example.
+  storageGit("switch", "-c", "reset-check");
+  writeFileSync(join(storagePractice, "rebase-note.txt"), `${refinedText}Unstaged test edit\n`);
+  storageGit("reset", "--soft", "HEAD~1");
+  assert.equal(storageGit("show", ":rebase-note.txt"), refinedText.trim());
+  assert.equal(readFileSync(join(storagePractice, "rebase-note.txt"), "utf8"), `${refinedText}Unstaged test edit\n`);
+  assert.equal(storageGit("status", "--porcelain"), "MM rebase-note.txt");
+  writeFileSync(join(storagePractice, "untracked-check.txt"), "Unrelated\n");
+  storageGit("reset", "--hard", "HEAD");
+  assert.equal(readFileSync(join(storagePractice, "untracked-check.txt"), "utf8"), "Unrelated\n");
+  unlinkSync(join(storagePractice, "untracked-check.txt"));
+  // An untracked path obstructing restoration of a tracked file can be overwritten.
+  storageGit("rm", "rebase-note.txt");
+  storageGit("commit", "-m", "Remove test file for obstruction check");
+  writeFileSync(join(storagePractice, "rebase-note.txt"), "Untracked obstruction\n");
+  storageGit("reset", "--hard", "HEAD~1");
+  assert.equal(readFileSync(join(storagePractice, "rebase-note.txt"), "utf8"), draftText);
+  storageGit("switch", "rebase-work");
   assert.equal(storageGit("status", "--porcelain"), "");
 
   // Confirm both supported format names and full identifier lengths independently.
