@@ -58,6 +58,7 @@ import { electronIntroductionSections } from "@/topics/electron/content/electron
 import { electronProcessModelSections } from "@/topics/electron/content/electron-process-model-article";
 import { electronSmallestAppSections } from "@/topics/electron/content/electron-smallest-app-article";
 import { electronForgeFirstAppSections } from "@/topics/electron/content/electron-forge-first-app-article";
+import { electronFileDialogsSections } from "@/topics/electron/content/electron-file-dialogs-article";
 import { pythonArticles } from "@/topics/python/content/python-articles";
 
 export type ArticleBlock =
@@ -1499,6 +1500,32 @@ export const articles: Article[] = [
       { title: "Electron · webContents.openDevTools", url: "https://www.electronjs.org/docs/latest/api/web-contents#contentsopendevtoolsoptions" },
       { title: "Node.js · EventEmitter", url: "https://nodejs.org/api/events.html#class-eventemitter" },
       { title: "MDN · Web Workers API", url: "https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API" },
+    ],
+  },
+  {
+    slug: "electron-file-dialogs",
+    title: "File dialogs and reading files",
+    excerpt: "Choose Markdown files with a native dialog, handle cancellation, and read their contents in Electron's main process.",
+    topic: "Electron",
+    category: "Files",
+    date: "Dec 15, 2026",
+    readTime: "8 min read",
+    accent: "blue",
+    number: "72",
+    series: {
+      title: "Electron, made visible",
+      order: 5,
+      practiceTime: "5 flashcards · 8 quiz questions",
+      nextTitle: "More Electron lectures",
+      nextDescription: "More lectures are in preparation.",
+      exercise: { id: "lecture-quiz", label: "Take the lecture quiz" },
+      illustration: { line: "dialog.showOpenDialog()", value: "readFile", notes: ["Choose a path.", "Read the text."] },
+    },
+    sections: electronFileDialogsSections,
+    sources: [
+      { title: "Steve Kinney · Electron, v3 (Frontend Masters)", url: "https://frontendmasters.com/courses/electron-v3/" },
+      { title: "Electron · dialog", url: "https://www.electronjs.org/docs/latest/api/dialog" },
+      { title: "Node.js · fsPromises.readFile", url: "https://nodejs.org/api/fs.html#fspromisesreadfilepath-options" },
     ],
   },
   ...pythonArticles,

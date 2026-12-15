@@ -51,7 +51,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   const categorizedCourse = article.topic === "JavaScript" || article.topic === "React Native" || article.topic === "Electron";
   const topicGuidesHref = courseNotes ? `/courses/ai-for-everyone#module-${article.moduleNumber}` : python ? "/courses/python" : article.topic === "Git" ? "/courses/git" : categorizedCourse ? `/courses/${topicSlug}#${article.category.toLowerCase().replaceAll(" ", "-")}` : `/articles?topic=${article.topic}`;
   const quizSection = article.sections.find(section => section.blocks?.some(block => block.type === "quiz-mode"));
-  const courseArticles = python || courseNotes ? articles.filter(candidate => candidate.topic === article.topic) : series ? articles.filter(candidate => candidate.series?.title === series.title && (!categorizedCourse || candidate.category === article.category)).sort((a, b) => a.series!.order - b.series!.order) : [];
+  const courseArticles = python || courseNotes ? articles.filter(candidate => candidate.topic === article.topic) : series ? articles.filter(candidate => candidate.series?.title === series.title && (!categorizedCourse || article.topic === "Electron" || candidate.category === article.category)).sort((a, b) => a.series!.order - b.series!.order) : [];
   const seriesIndex = courseArticles.findIndex(candidate => candidate.slug === article.slug);
   const nextArticle = courseArticles[seriesIndex + 1];
   const previousArticle = courseArticles[seriesIndex - 1];

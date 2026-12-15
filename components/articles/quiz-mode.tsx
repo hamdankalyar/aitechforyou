@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
+import { AnswerText } from "./answer-text";
 
 type Question = { question: string; answers: { text: string; explanation: string; correct: boolean }[] };
 
@@ -55,7 +56,7 @@ export function QuizMode({ title, questions }: { title: string; questions: Quest
         </button>;
       })}
     </div>
-    <div className={`quiz-feedback ${answer?.correct ? "is-correct" : ""}`} role="status">{answer ? <><strong>{answer.correct ? "You’ve got it." : "Take another look."}</strong> {answer.explanation}</> : "Choose an answer to see the reasoning."}</div>
+    <div className={`quiz-feedback ${answer?.correct ? "is-correct" : ""}`} role="status">{answer ? <><strong>{answer.correct ? "You’ve got it." : "Take another look."}</strong> <AnswerText text={answer.explanation} /></> : "Choose an answer to see the reasoning."}</div>
     <div className="lab-actions">
       <button type="button" className="lab-primary" disabled={picked === undefined} onClick={() => setPosition(position + 1)}>{position === round.length - 1 ? "See my score" : "Next question"}<span aria-hidden="true">→</span></button>
       <div className="lab-step-buttons"><button type="button" disabled={position === 0 && picked === undefined} onClick={() => start(questions.map((_, index) => index))}>Start over</button></div>

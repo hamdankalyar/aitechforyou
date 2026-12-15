@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { AnswerText } from "./answer-text";
 
 export function Flashcards({ title, cards }: { title: string; cards: { question: string; answer: string; code?: string; codeLabel?: string }[] }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -34,14 +35,14 @@ export function Flashcards({ title, cards }: { title: string; cards: { question:
         <button
           type="button"
           className={`flashcard ${revealed ? "is-flipped" : ""}`}
-          aria-label={revealed ? `${card.answer}${card.code ? ` ${card.code}` : ""} — Show question` : `${card.question} — Show answer`}
+          aria-label={revealed ? `${card.answer.replace(/^- /gm, "").replaceAll("**", "")}${card.code ? ` ${card.code}` : ""} — Show question` : `${card.question} — Show answer`}
           aria-pressed={revealed}
           onClick={() => setRevealed(!revealed)}
         >
           <span className="flashcard-inner">
             <span className="flashcard-face flashcard-front" aria-hidden={revealed}>{card.question}</span>
             <span className="flashcard-face flashcard-back" aria-hidden={!revealed}>
-              <span>{card.answer}</span>
+              <AnswerText text={card.answer} />
               {card.code && <code className="flashcard-code">{card.code}</code>}
             </span>
           </span>

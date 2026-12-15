@@ -6,10 +6,11 @@ import { electronIntroductionSections } from "../content/electron-introduction-a
 import { electronProcessModelSections } from "../content/electron-process-model-article.ts";
 import { appLifecycleCode, electronSmallestAppSections } from "../content/electron-smallest-app-article.ts";
 import { electronForgeFirstAppSections } from "../content/electron-forge-first-app-article.ts";
+import { electronFileDialogsSections } from "../content/electron-file-dialogs-article.ts";
 import { lifecycle, platforms } from "../content/electron-lifecycle-lab.ts";
 import { startupSteps } from "../content/electron-startup-lab.ts";
 
-const lectures = { "electron-introduction": electronIntroductionSections, "electron-process-model": electronProcessModelSections, "electron-smallest-app": electronSmallestAppSections, "electron-forge-first-app": electronForgeFirstAppSections };
+const lectures = { "electron-introduction": electronIntroductionSections, "electron-process-model": electronProcessModelSections, "electron-smallest-app": electronSmallestAppSections, "electron-forge-first-app": electronForgeFirstAppSections, "electron-file-dialogs": electronFileDialogsSections };
 const registry = readFileSync(new URL("../../../lib/articles.ts", import.meta.url), "utf8").replaceAll("\r\n", "\n");
 const boldStart = /^\*\*[^*]+\*\*/;
 
@@ -138,7 +139,13 @@ if (base) {
     assert.equal(response.status, 200, path);
     const html = (await response.text()).replaceAll("<!-- -->", "");
     if (path === "/courses/electron") for (const slug of Object.keys(lectures)) assert.match(html, new RegExp(`href="/articles/${slug}"`));
-    else { assert.match(html, /Lecture quiz/); assert.match(html, /Question 1 of \d+/); if (lectures[path.split("/").pop()].some(section => section.id === "flashcards")) assert.match(html, /Card 1 of \d+/); }
+    else {
+      assert.match(html, /Lecture quiz/);
+      assert.match(html, /Question 1 of \d+/);
+      if (lectures[path.split("/").pop()].some(section => section.id === "flashcards")) assert.match(html, /aria-haspopup="dialog"[^>]*>Flashcards/);
+      if (path === "/articles/electron-forge-first-app") assert.match(html, /class="series-nav-card series-next" href="\/articles\/electron-file-dialogs"/);
+      if (path === "/articles/electron-file-dialogs") assert.match(html, /class="series-nav-card series-previous" href="\/articles\/electron-forge-first-app"/);
+    }
   }
 }
 
