@@ -2,7 +2,12 @@
 
 - Publish one rebuilt lesson at a time, after the user approves the preceding lesson.
 - Repository, Status, Staging, Commit, Git log, Different Hashes, Git Plumbing, cat-file, Trees and Blobs, Storing Data, and Config are implemented so far.
-- Branching, Git Merge, Rebase, Reset, Git Remote, GitHub, Gitignore, Fork, Git Reflog, Conflicts, Squashing, Git Stash, and Revert are also implemented; git cherry-pick is next and requires confirmation.
+- Branching, Git Merge, Rebase, Reset, Git Remote, GitHub, Gitignore, Fork, Git Reflog, Conflicts, Squashing, Git Stash, Revert, and git cherry-pick are also implemented; Bisect is next and requires confirmation.
+- The git cherry-pick source is `references/git/Git/git cherry-pick 3be74eaee48c80118cdbe36f7797df06.html`.
+- Cherry-pick covers selecting one change, its receiving branch, source preservation, dependency checks, and operation-specific conflict controls.
+- The exercise creates pick-source from main in fork-practice with independent room-plan.md and contact-note.md commits.
+- pick-receiver starts from main with arrival-plan.md before picking only the contact commit onto its different parent.
+- The exercise returns to unchanged main; both practice branches retain two commits beyond main and earlier exercises remain intact.
 - The Revert source is `references/git/Git/Revert 3be74eaee48c80589336cd87b6274dd8.html` and its git diff child export.
 - Revert covers inverse commits, preserving subsequent independent work, diff endpoints, and operation-specific conflict controls without reteaching reset modes.
 - The exercise creates revert-practice from stash-practice in fork-practice, removes the projector reminder, and then records a guest arrival reminder.

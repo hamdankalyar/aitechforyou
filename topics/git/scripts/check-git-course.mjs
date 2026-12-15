@@ -30,6 +30,7 @@ import { gitConflictsSections } from "../content/git-conflicts-article.ts";
 import { gitSquashingSections } from "../content/git-squashing-article.ts";
 import { gitStashingSections } from "../content/git-stashing-article.ts";
 import { gitRevertSections } from "../content/git-revert-article.ts";
+import { gitCherryPickSections } from "../content/git-cherry-pick-article.ts";
 import { gitCourseGroups } from "../content/git-course.ts";
 import { gitCourseRedirects } from "../content/git-course-redirects.ts";
 import ts from "typescript";
@@ -59,6 +60,7 @@ const lessonContent = [
   { slug: "git-squashing", title: "Squashing", sections: gitSquashingSections },
   { slug: "git-stash", title: "Git Stash", sections: gitStashingSections },
   { slug: "git-revert", title: "Revert", sections: gitRevertSections },
+  { slug: "git-cherry-pick", title: "git cherry-pick", sections: gitCherryPickSections },
 ];
 for (const { sections } of lessonContent) {
   const ids = sections.map(section => section.id);
@@ -1184,6 +1186,83 @@ try {
   assert.equal(forkGit("show", "HEAD:revert-setting.md"), "Mode: first with a later adjustment.");
   assert.throws(() => forkGit("rev-parse", "--verify", "REVERT_HEAD"), error => error.status !== 0);
   forkGit("switch", "main");
+  assert.equal(forkGit("status", "--porcelain"), "");
+
+  // Select one independent source change without importing its earlier commit.
+  const pickBase = forkGit("rev-parse", "main");
+  const preservedPracticeTips = Object.fromEntries(["stash-practice", "revert-practice", "squash-practice"].map(branch => [branch, forkGit("rev-parse", branch)]));
+  forkGit("switch", "-c", "pick-source");
+  const roomPlan = "Arrange the chairs in a circle.\n";
+  const contactNote = "Contact the host if you need help.\n";
+  const arrivalPlan = "Arrive ten minutes before the session.\n";
+  writeFileSync(join(forkPractice, "room-plan.md"), roomPlan);
+  forkGit("add", "room-plan.md");
+  forkGit("commit", "-m", "Add the room plan");
+  const roomCommit = forkGit("rev-parse", "HEAD");
+  writeFileSync(join(forkPractice, "contact-note.md"), contactNote);
+  forkGit("add", "contact-note.md");
+  forkGit("commit", "-m", "Add the host contact note");
+  const pickCommit = forkGit("rev-parse", "HEAD");
+  assert.match(forkGit("show", pickCommit), /\+Contact the host if you need help\./);
+  assert.equal(forkGit("diff", "--name-only", `${pickCommit}^`, pickCommit), "contact-note.md");
+  forkGit("switch", "-c", "pick-receiver", "main");
+  assert.ok(!existsSync(join(forkPractice, "room-plan.md")));
+  assert.ok(!existsSync(join(forkPractice, "contact-note.md")));
+  writeFileSync(join(forkPractice, "arrival-plan.md"), arrivalPlan);
+  forkGit("add", "arrival-plan.md");
+  forkGit("commit", "-m", "Add the arrival plan");
+  const receiverParent = forkGit("rev-parse", "HEAD");
+  assert.equal(forkGit("branch", "--show-current"), "pick-receiver");
+  assert.equal(forkGit("status", "--porcelain"), "");
+  forkGit("cherry-pick", pickCommit);
+  const pickedCommit = forkGit("rev-parse", "HEAD");
+  assert.notEqual(pickedCommit, pickCommit);
+  assert.equal(forkGit("rev-parse", "HEAD^"), receiverParent);
+  assert.equal(forkGit("log", "--format=%s", "-1"), "Add the host contact note");
+  assert.equal(forkGit("diff", "--name-only", "HEAD^", "HEAD"), "contact-note.md");
+  assert.equal(readFileSync(join(forkPractice, "contact-note.md"), "utf8"), contactNote);
+  assert.equal(readFileSync(join(forkPractice, "arrival-plan.md"), "utf8"), arrivalPlan);
+  assert.ok(!existsSync(join(forkPractice, "room-plan.md")));
+  assert.equal(forkGit("rev-parse", "pick-source"), pickCommit);
+  assert.equal(forkGit("rev-parse", "pick-source^"), roomCommit);
+  assert.equal(forkGit("show", "pick-source:room-plan.md"), roomPlan.trim());
+  assert.throws(() => forkGit("merge-base", "--is-ancestor", roomCommit, "HEAD"), error => error.status === 1);
+  assert.throws(() => forkGit("merge-base", "--is-ancestor", pickCommit, "HEAD"), error => error.status === 1);
+  for (const branch of ["pick-source", "pick-receiver"]) assert.equal(forkGit("rev-list", "--count", `main..${branch}`), "2");
+  const pickGraph = forkGit("log", "--oneline", "--graph", "pick-source", "pick-receiver");
+  assert.equal((pickGraph.match(/Add the host contact note/g) ?? []).length, 2);
+  assert.equal(forkGit("status", "--porcelain"), "");
+  forkGit("switch", "main");
+  assert.equal(forkGit("rev-parse", "main"), pickBase);
+  for (const [branch, tip] of Object.entries(preservedPracticeTips)) assert.equal(forkGit("rev-parse", branch), tip);
+  assert.equal(forkGit("stash", "list", "--format=%H"), existingStashId);
+
+  // An independent conflict fixture checks the documented abort and continue controls.
+  forkGit("switch", "-c", "pick-conflict-check");
+  const contactPath = join(forkPractice, "contact-note.md");
+  const receiverContact = "Contact the organizer at the desk.\n";
+  writeFileSync(contactPath, receiverContact);
+  forkGit("add", "contact-note.md");
+  forkGit("commit", "-m", "Add the organizer contact note");
+  const pickConflictStart = forkGit("rev-parse", "HEAD");
+  const expectPickConflict = () => assert.throws(() => forkGit("cherry-pick", pickCommit), error => error.status !== 0 && /CONFLICT.*contact-note\.md/.test(error.stdout));
+  expectPickConflict();
+  assert.equal(forkGit("rev-parse", "CHERRY_PICK_HEAD"), pickCommit);
+  forkGit("cherry-pick", "--abort");
+  assert.equal(forkGit("rev-parse", "HEAD"), pickConflictStart);
+  assert.equal(readFileSync(contactPath, "utf8"), receiverContact);
+  assert.equal(forkGit("status", "--porcelain"), "");
+  expectPickConflict();
+  writeFileSync(contactPath, receiverContact + contactNote);
+  forkGit("add", "contact-note.md");
+  forkGit("-c", "core.editor=true", "cherry-pick", "--continue");
+  assert.equal(forkGit("rev-parse", "HEAD^"), pickConflictStart);
+  assert.equal(readFileSync(contactPath, "utf8"), receiverContact + contactNote);
+  assert.throws(() => forkGit("rev-parse", "--verify", "CHERRY_PICK_HEAD"), error => error.status !== 0);
+  assert.equal(forkGit("rev-parse", "pick-source"), pickCommit);
+  assert.equal(forkGit("rev-parse", "pick-receiver"), pickedCommit);
+  forkGit("switch", "main");
+  assert.equal(forkGit("rev-parse", "main"), pickBase);
   assert.equal(forkGit("status", "--porcelain"), "");
 
   // Confirm both supported format names and full identifier lengths independently.

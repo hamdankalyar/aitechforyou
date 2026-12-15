@@ -24,6 +24,7 @@ import { gitConflictsSections } from "./git-conflicts-article";
 import { gitSquashingSections } from "./git-squashing-article";
 import { gitStashingSections } from "./git-stashing-article";
 import { gitRevertSections } from "./git-revert-article";
+import { gitCherryPickSections } from "./git-cherry-pick-article";
 
 function reviewSummary(sections: ArticleSection[]) {
   const blocks = sections.flatMap(section => section.blocks ?? []);
@@ -600,4 +601,25 @@ export const gitCourseArticles: Article[] = [{
     { title: "Git · Revert reference", url: "https://git-scm.com/docs/git-revert" },
     { title: "Git · Compare selected states", url: "https://git-scm.com/docs/git-diff" },
   ],
+}, {
+  slug: "git-cherry-pick",
+  title: "git cherry-pick",
+  excerpt: "Apply one selected commit to another branch, leave unrelated work behind, and verify the receiving result without changing the source history.",
+  topic: "Git",
+  date: "Dec 15, 2026",
+  readTime: "5 min read",
+  accent: "coral",
+  number: "25",
+  series: {
+    title: gitCourseTitle,
+    order: 25,
+    hideSectionNumbers: true,
+    practiceTime: reviewSummary(gitCherryPickSections),
+    nextTitle: "Bisect",
+    nextDescription: "Find the commit that introduced a problem by narrowing the history.",
+    exercise: { id: "try-it-yourself", label: "Apply the selected commit" },
+    illustration: { line: "git cherry-pick PICK_COMMIT", value: "select", notes: ["Choose one change.", "Keep the source history."] },
+  },
+  sections: gitCherryPickSections,
+  sources: [{ title: "Git · Cherry-pick reference", url: "https://git-scm.com/docs/git-cherry-pick" }],
 }];

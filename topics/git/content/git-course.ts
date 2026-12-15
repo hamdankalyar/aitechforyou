@@ -59,6 +59,9 @@ export const gitCourseGroups = [
   { id: "revert", title: "Revert", lessons: [
     { href: "/articles/git-revert" },
   ] },
+  { id: "cherry-pick", title: "git cherry-pick", lessons: [
+    { href: "/articles/git-cherry-pick" },
+  ] },
 ];
 
 export function getGitCourseLessons(articles: Article[]) {
