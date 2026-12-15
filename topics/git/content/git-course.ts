@@ -68,6 +68,9 @@ export const gitCourseGroups = [
   { id: "worktree", title: "Git Worktree", lessons: [
     { href: "/articles/git-worktree" },
   ] },
+  { id: "tag", title: "Tag", lessons: [
+    { href: "/articles/git-tag" },
+  ] },
 ];
 
 export function getGitCourseLessons(articles: Article[]) {

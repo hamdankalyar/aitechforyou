@@ -2,7 +2,14 @@
 
 - Publish one rebuilt lesson at a time, after the user approves the preceding lesson.
 - Repository, Status, Staging, Commit, Git log, Different Hashes, Git Plumbing, cat-file, Trees and Blobs, Storing Data, and Config are implemented so far.
-- Branching, Git Merge, Rebase, Reset, Git Remote, GitHub, Gitignore, Fork, Git Reflog, Conflicts, Squashing, Git Stash, Revert, git cherry-pick, Bisect, and Git Worktree are also implemented; Tag is next and requires confirmation.
+- Branching, Git Merge, Rebase, Reset, Git Remote, GitHub, Gitignore, Fork, Git Reflog, Conflicts, Squashing, Git Stash, Revert, git cherry-pick, Bisect, Git Worktree, and Tag are also implemented.
+- Tag is the final topic in the current source export; its empty nextTitle suppresses the upcoming-lesson placeholder.
+- The Tag source is `references/git/Git/Tag 3bf74eaee48c800086e7d195352c1db0.html` and its Semver (Semantic Versioning) child export.
+- Tag covers release labels, annotated versus lightweight tags, a fixed target during later development, detached inspection, and Semantic Versioning.
+- The exercise creates tag-practice from main in fork-practice and records the first version of release-note.md.
+- Annotated tag course-v1.0.0 names that first commit while a second commit appends a draft update on tag-practice.
+- The learner visits the tag read-only, returns to tag-practice, and finishes on unchanged main with both commits and the local tag retained.
+- The practice tag is not pushed; its course- prefix separates the exercise label from real release names.
 - The Git Worktree source is `references/git/Git/Git Worktree 3bf74eaee48c80b58e6cfd6528574ed6.html` and all five child exports in its Git Worktree folder.
 - Worktree covers simultaneous checkouts, separate staging areas, shared history, branch markers, linked metadata, removal, and stale-record pruning.
 - The exercise stages session-draft.txt on worktree-draft in fork-practice before adding sibling fork-review on worktree-review from main.

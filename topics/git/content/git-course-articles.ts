@@ -27,6 +27,7 @@ import { gitRevertSections } from "./git-revert-article";
 import { gitCherryPickSections } from "./git-cherry-pick-article";
 import { gitBisectSections } from "./git-bisect-article";
 import { gitWorktreeSections } from "./git-worktree-article";
+import { gitTagSections } from "./git-tag-article";
 
 function reviewSummary(sections: ArticleSection[]) {
   const blocks = sections.flatMap(section => section.blocks ?? []);
@@ -666,4 +667,28 @@ export const gitCourseArticles: Article[] = [{
   },
   sections: gitWorktreeSections,
   sources: [{ title: "Git · Worktree reference", url: "https://git-scm.com/docs/git-worktree" }],
+}, {
+  slug: "git-tag",
+  title: "Tag",
+  excerpt: "Label a release commit, revisit its recorded files as development continues, and understand major, minor, and patch version numbers.",
+  topic: "Git",
+  date: "Dec 15, 2026",
+  readTime: "5 min read",
+  accent: "coral",
+  number: "28",
+  series: {
+    title: gitCourseTitle,
+    order: 28,
+    hideSectionNumbers: true,
+    practiceTime: reviewSummary(gitTagSections),
+    nextTitle: "",
+    nextDescription: "",
+    exercise: { id: "try-it-yourself", label: "Label the release commit" },
+    illustration: { line: "git tag -a", value: "v1.0.0", notes: ["Name the release.", "Keep its place in history."] },
+  },
+  sections: gitTagSections,
+  sources: [
+    { title: "Git · Tag reference", url: "https://git-scm.com/docs/git-tag" },
+    { title: "Semantic Versioning · Version 2.0.0", url: "https://semver.org/" },
+  ],
 }];

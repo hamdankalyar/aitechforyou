@@ -33,6 +33,7 @@ import { gitRevertSections } from "../content/git-revert-article.ts";
 import { gitCherryPickSections } from "../content/git-cherry-pick-article.ts";
 import { gitBisectSections } from "../content/git-bisect-article.ts";
 import { gitWorktreeSections } from "../content/git-worktree-article.ts";
+import { gitTagSections } from "../content/git-tag-article.ts";
 import { gitCourseGroups } from "../content/git-course.ts";
 import { gitCourseRedirects } from "../content/git-course-redirects.ts";
 import ts from "typescript";
@@ -65,6 +66,7 @@ const lessonContent = [
   { slug: "git-cherry-pick", title: "git cherry-pick", sections: gitCherryPickSections },
   { slug: "git-bisect", title: "Bisect", sections: gitBisectSections },
   { slug: "git-worktree", title: "Git Worktree", sections: gitWorktreeSections },
+  { slug: "git-tag", title: "Tag", sections: gitTagSections },
 ];
 for (const { sections } of lessonContent) {
   const ids = sections.map(section => section.id);
@@ -1454,6 +1456,73 @@ try {
     assert.equal(forkGit("stash", "list", "--format=%H"), existingStashId);
   }
 
+  // A release tag keeps its target while the development branch advances.
+  {
+    const tagMain = forkGit("rev-parse", "main");
+    const priorBranchTips = Object.fromEntries(["worktree-draft", "worktree-review", "bisect-practice"].map(branch => [branch, forkGit("rev-parse", branch)]));
+    forkGit("switch", "-c", "tag-practice", "main");
+    const releaseFile = join(forkPractice, "release-note.md");
+    const releaseText = "Session guide version 1.0.0.\n";
+    const laterReleaseText = releaseText + "Draft the next session update.\n";
+    writeFileSync(releaseFile, releaseText);
+    forkGit("add", "release-note.md");
+    forkGit("commit", "-m", "Prepare the first session guide");
+    const releaseCommit = forkGit("rev-parse", "HEAD");
+    assert.equal(forkGit("tag", "--list", "course-v1.0.0"), "");
+    forkGit("tag", "-a", "course-v1.0.0", "-m", "Session guide version 1.0.0");
+    assert.equal(forkGit("tag", "--list", "course-v*"), "course-v1.0.0");
+    assert.equal(forkGit("rev-parse", "HEAD"), releaseCommit, "Tag creation does not create a branch commit");
+    assert.equal(forkGit("rev-list", "--count", "main..HEAD"), "1");
+    assert.equal(forkGit("cat-file", "-t", "course-v1.0.0"), "tag");
+    const tagObject = forkGit("rev-parse", "course-v1.0.0");
+    assert.notEqual(tagObject, releaseCommit, "The annotated tag has its own object");
+    assert.equal(forkGit("rev-parse", "course-v1.0.0^{commit}"), releaseCommit);
+    const tagDetails = forkGit("cat-file", "-p", "course-v1.0.0");
+    assert.match(tagDetails, /^tag course-v1\.0\.0$/m);
+    assert.match(tagDetails, /^tagger .+ <.+> \d+ [+-]\d{4}$/m);
+    assert.ok(tagDetails.endsWith("Session guide version 1.0.0"));
+    const shownTag = forkGit("show", "--no-patch", "course-v1.0.0");
+    assert.match(shownTag, /Session guide version 1\.0\.0/);
+    assert.match(shownTag, /Prepare the first session guide/);
+    // Creation is local; this origin is the isolated bare practice remote.
+    assert.equal(forkGit("ls-remote", "--tags", "origin", "refs/tags/course-v1.0.0"), "");
+    writeFileSync(releaseFile, laterReleaseText);
+    forkGit("add", "release-note.md");
+    // A lightweight label created with staged edits still names the recorded commit.
+    forkGit("tag", "course-uncommitted-check");
+    assert.equal(forkGit("cat-file", "-t", "course-uncommitted-check"), "commit");
+    assert.equal(forkGit("rev-parse", "course-uncommitted-check"), releaseCommit);
+    assert.equal(forkGit("show", "course-uncommitted-check:release-note.md"), releaseText.trim());
+    assert.match(forkGit("diff", "--cached"), /\+Draft the next session update\./);
+    forkGit("tag", "-d", "course-uncommitted-check");
+    forkGit("commit", "-m", "Draft the next session update");
+    const draftReleaseCommit = forkGit("rev-parse", "HEAD");
+    assert.notEqual(draftReleaseCommit, releaseCommit);
+    assert.equal(forkGit("rev-parse", "course-v1.0.0"), tagObject);
+    assert.equal(forkGit("rev-parse", "course-v1.0.0^{commit}"), releaseCommit);
+    assert.equal(forkGit("rev-parse", "tag-practice^"), releaseCommit);
+    const decoratedReleases = forkGit("log", "--oneline", "--decorate", "-2");
+    assert.match(decoratedReleases, /HEAD -> tag-practice.*Draft the next session update/);
+    assert.match(decoratedReleases, /tag: course-v1\.0\.0.*Prepare the first session guide/);
+    assert.equal(forkGit("show", "course-v1.0.0:release-note.md"), releaseText.trim());
+    assert.equal(readFileSync(releaseFile, "utf8"), laterReleaseText);
+    assert.equal(forkGit("status", "--porcelain"), "");
+    forkGit("switch", "--detach", "course-v1.0.0");
+    assert.equal(forkGit("branch", "--show-current"), "");
+    assert.equal(forkGit("rev-parse", "HEAD"), releaseCommit);
+    assert.equal(readFileSync(releaseFile, "utf8"), releaseText);
+    forkGit("switch", "tag-practice");
+    assert.equal(forkGit("rev-parse", "HEAD"), draftReleaseCommit);
+    assert.equal(readFileSync(releaseFile, "utf8"), laterReleaseText);
+    forkGit("switch", "main");
+    assert.equal(forkGit("rev-parse", "main"), tagMain);
+    assert.equal(forkGit("rev-list", "--count", "main..tag-practice"), "2");
+    assert.equal(forkGit("rev-parse", "course-v1.0.0^{commit}"), releaseCommit);
+    assert.equal(forkGit("status", "--porcelain"), "");
+    for (const [branch, tip] of Object.entries(priorBranchTips)) assert.equal(forkGit("rev-parse", branch), tip);
+    assert.equal(forkGit("stash", "list", "--format=%H"), existingStashId);
+  }
+
   // Confirm both supported format names and full identifier lengths independently.
   for (const format of ["sha1", "sha256"]) {
     const formatPath = join(practice, `format-${format}`);
@@ -1516,6 +1585,7 @@ for (let index = 0; index < primaryLessons.length; index++) {
   if (index > 0) assert.ok(navigation.includes(`href="${primaryLessons[index - 1].href}"`), `${lesson.href} previous lesson`);
   if (index < primaryLessons.length - 1) assert.ok(navigation.includes(`href="${primaryLessons[index + 1].href}"`), `${lesson.href} next lesson`);
   else assert.doesNotMatch(navigation, /<a[^>]*series-next/, "Unpublished lessons must not have active next links");
+  if (lesson.href === "/articles/git-tag") assert.doesNotMatch(navigation, /In preparation|series-next/, "The final source topic has no upcoming-lesson placeholder");
   assert.doesNotMatch(html, /class="git-navigation"|>Course notes<|>Guides<|>Git guides</);
 }
 const legacy = await fetch(new URL("/learn/git?view=guides", base));
