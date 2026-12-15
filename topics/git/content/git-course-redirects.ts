@@ -52,7 +52,7 @@ export const gitCourseRedirects = [
   },
   {
     "source": "/articles/from-fork-to-pull-request",
-    "destination": "/courses/git",
+    "destination": "/articles/git-fork",
     "permanent": false
   },
   {

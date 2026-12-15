@@ -24,6 +24,7 @@ import { gitResetSections } from "../content/git-reset-article.ts";
 import { gitRemotesSections } from "../content/git-remotes-article.ts";
 import { gitGithubSections } from "../content/git-github-article.ts";
 import { gitGitignoreSections } from "../content/git-gitignore-article.ts";
+import { gitForkingSections } from "../content/git-forking-article.ts";
 import { gitCourseGroups } from "../content/git-course.ts";
 import { gitCourseRedirects } from "../content/git-course-redirects.ts";
 import ts from "typescript";
@@ -47,6 +48,7 @@ const lessonContent = [
   { slug: "git-remote", title: "Git Remote", sections: gitRemotesSections },
   { slug: "git-github", title: "GitHub", sections: gitGithubSections },
   { slug: "git-gitignore", title: "Gitignore", sections: gitGitignoreSections },
+  { slug: "git-fork", title: "Fork", sections: gitForkingSections },
 ];
 for (const { sections } of lessonContent) {
   const ids = sections.map(section => section.id);
@@ -726,6 +728,68 @@ try {
   assert.equal(readFileSync(join(publisher, "report.txt"), "utf8"), reportUpdated);
   assert.equal(readFileSync(join(publisher, "README.md"), "utf8"), reviewedReadme);
   for (const path of ignoredSamples) assert.ok(existsSync(join(publisher, path)), "Ignored samples remain on disk");
+
+  // Model the fork workflow with two independent local remotes, without hosted mutations.
+  const originalSeed = join(practice, "fork-original-seed");
+  const originalRemote = join(practice, "fork-original.git");
+  const personalFork = join(practice, "fork-personal.git");
+  const forkPractice = join(practice, "fork-practice");
+  mkdirSync(originalSeed);
+  const originalGit = (...args) => githubGit(originalSeed, ...args);
+  originalGit("init", "-b", "main");
+  const configureForkIdentity = cwd => {
+    for (const [key, value] of [["user.name", "Course Check"], ["user.email", "course@example.test"], ["core.autocrlf", "false"], ["commit.gpgSign", "false"], ["core.hooksPath", "disabled-hooks"]]) {
+      githubGit(cwd, "config", key, value);
+    }
+  };
+  configureForkIdentity(originalSeed);
+  writeFileSync(join(originalSeed, "README.md"), "Fork workflow fixture.\n");
+  originalGit("add", "README.md");
+  originalGit("commit", "-m", "Start original practice project");
+  const originalStart = originalGit("rev-parse", "HEAD");
+  githubGit(practice, "clone", "--bare", originalSeed, originalRemote);
+  githubGit(practice, "clone", "--bare", originalRemote, personalFork);
+  githubGit(practice, "clone", "-b", "main", personalFork, forkPractice);
+  configureForkIdentity(forkPractice);
+  const forkGit = (...args) => githubGit(forkPractice, ...args);
+  assert.equal(forkGit("remote", "get-url", "origin").replaceAll("\\", "/"), personalFork.replaceAll("\\", "/"));
+  assert.equal(forkGit("show", "HEAD:README.md"), "Fork workflow fixture.");
+  forkGit("remote", "add", "upstream", originalRemote);
+  assert.equal(forkGit("remote", "get-url", "upstream"), originalRemote);
+  assert.equal(forkGit("rev-parse", "--abbrev-ref", "main@{upstream}"), "origin/main");
+  // A later original-project update must pass through both local main and the fork.
+  writeFileSync(join(originalSeed, "update.md"), "A later original-project update.\n");
+  originalGit("add", "update.md");
+  originalGit("commit", "-m", "Update the original project");
+  originalGit("push", originalRemote, "main");
+  const originalUpdate = originalGit("rev-parse", "HEAD");
+  forkGit("fetch", "upstream");
+  assert.equal(forkGit("rev-parse", "upstream/main"), originalUpdate);
+  assert.equal(forkGit("rev-parse", "main"), originalStart, "Fetching must not advance local main");
+  forkGit("switch", "main");
+  forkGit("merge", "--ff-only", "upstream/main");
+  assert.equal(forkGit("rev-parse", "main"), originalUpdate);
+  assert.equal(githubGit(personalFork, "rev-parse", "main"), originalStart, "Local integration must not update the hosted fork");
+  forkGit("push", "origin", "main");
+  assert.equal(githubGit(personalFork, "rev-parse", "main"), originalUpdate);
+  assert.equal(forkGit("rev-parse", "--abbrev-ref", "main@{upstream}"), "origin/main");
+  forkGit("switch", "-c", "add-fork-note");
+  const forkNote = "I can prepare a change in my own fork.\n";
+  writeFileSync(join(forkPractice, "fork-note.md"), forkNote);
+  forkGit("add", "fork-note.md");
+  forkGit("commit", "-m", "Add a fork practice note");
+  forkGit("push", "-u", "origin", "add-fork-note");
+  const forkFeature = forkGit("rev-parse", "HEAD");
+  assert.equal(githubGit(personalFork, "rev-parse", "add-fork-note"), forkFeature);
+  assert.equal(forkGit("rev-parse", "--abbrev-ref", "add-fork-note@{upstream}"), "origin/add-fork-note");
+  assert.equal(githubGit(personalFork, "rev-parse", "main"), originalUpdate);
+  assert.equal(githubGit(originalRemote, "rev-parse", "main"), originalUpdate, "A fork push must not change the original");
+  assert.throws(() => githubGit(originalRemote, "rev-parse", "--verify", "refs/heads/add-fork-note"), error => error.status !== 0);
+  assert.equal(forkGit("diff", "--name-only", "upstream/main...add-fork-note"), "fork-note.md");
+  forkGit("switch", "main");
+  assert.equal(forkGit("status", "--porcelain"), "");
+  assert.equal(existsSync(join(forkPractice, "fork-note.md")), false);
+  assert.equal(forkGit("show", "add-fork-note:fork-note.md"), forkNote.trim());
 
   // Confirm both supported format names and full identifier lengths independently.
   for (const format of ["sha1", "sha256"]) {

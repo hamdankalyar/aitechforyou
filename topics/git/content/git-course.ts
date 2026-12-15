@@ -41,6 +41,9 @@ export const gitCourseGroups = [
   { id: "gitignore", title: "Gitignore", lessons: [
     { href: "/articles/git-gitignore" },
   ] },
+  { id: "fork", title: "Fork", lessons: [
+    { href: "/articles/git-fork" },
+  ] },
 ];
 
 export function getGitCourseLessons(articles: Article[]) {

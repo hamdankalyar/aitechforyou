@@ -18,6 +18,7 @@ import { gitResetSections } from "./git-reset-article";
 import { gitRemotesSections } from "./git-remotes-article";
 import { gitGithubSections } from "./git-github-article";
 import { gitGitignoreSections } from "./git-gitignore-article";
+import { gitForkingSections } from "./git-forking-article";
 
 function reviewSummary(sections: ArticleSection[]) {
   const blocks = sections.flatMap(section => section.blocks ?? []);
@@ -444,5 +445,32 @@ export const gitCourseArticles: Article[] = [{
     { title: "Git · Ignore patterns", url: "https://git-scm.com/docs/gitignore" },
     { title: "Git · Check ignore rules", url: "https://git-scm.com/docs/git-check-ignore" },
     { title: "Git · Remove index entries", url: "https://git-scm.com/docs/git-rm" },
+  ],
+}, {
+  slug: "git-fork",
+  title: "Fork",
+  excerpt: "Create your own hosted copy, connect the original repository, and preview a contribution from a branch in your fork.",
+  topic: "Git",
+  date: "Dec 15, 2026",
+  readTime: "6 min read",
+  accent: "coral",
+  number: "19",
+  series: {
+    title: gitCourseTitle,
+    order: 19,
+    hideSectionNumbers: true,
+    practiceTime: reviewSummary(gitForkingSections),
+    nextTitle: "Git Reflog",
+    nextDescription: "Inspect the local record of where your references have pointed.",
+    exercise: { id: "try-it-yourself", label: "Publish a branch in your fork" },
+    illustration: { line: "origin · upstream", value: "fork", notes: ["Own your copy.", "Propose a change."] },
+  },
+  sections: gitForkingSections,
+  sources: [
+    { title: "GitHub · Fork a repository", url: "https://docs.github.com/en/pull-requests/how-tos/work-with-forks/fork-a-repo" },
+    { title: "GitHub · Configure the original remote", url: "https://docs.github.com/en/pull-requests/how-tos/work-with-forks/configuring-a-remote-repository-for-a-fork" },
+    { title: "GitHub · Sync a fork", url: "https://docs.github.com/en/pull-requests/how-tos/work-with-forks/syncing-a-fork" },
+    { title: "GitHub · Compare across forks", url: "https://docs.github.com/en/pull-requests/how-tos/create-pull-requests/creating-a-pull-request-from-a-fork" },
+    { title: "GitHub · Spoon-Knife practice repository", url: "https://github.com/octocat/Spoon-Knife" },
   ],
 }];

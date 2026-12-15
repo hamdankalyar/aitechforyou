@@ -2,7 +2,13 @@
 
 - Publish one rebuilt lesson at a time, after the user approves the preceding lesson.
 - Repository, Status, Staging, Commit, Git log, Different Hashes, Git Plumbing, cat-file, Trees and Blobs, Storing Data, and Config are implemented so far.
-- Branching, Git Merge, Rebase, Reset, Git Remote, GitHub, and Gitignore are also implemented; Fork is next and requires confirmation.
+- Branching, Git Merge, Rebase, Reset, Git Remote, GitHub, Gitignore, and Fork are also implemented; Git Reflog is next and requires confirmation.
+- The Fork source is `references/git/Git/Fork 3bd74eaee48c80ff88ecd9c53fcd6aba.html`.
+- Fork covers hosted ownership, fork versus clone, origin versus upstream, synchronization, and cross-repository comparison without reteaching pull request basics.
+- The exercise forks octocat/Spoon-Knife, clones it into sibling fork-practice, and publishes add-fork-note to the learner's fork.
+- The exercise stops at the cross-fork comparison preview without submitting a practice pull request to the original project.
+- It finishes on main in fork-practice; fork-note.md remains recorded on add-fork-note and the original repository is unchanged by that push.
+- Offline checks model the original and fork with separate bare repositories; GitHub permissions and fork creation remain hosted interactions.
 - The Gitignore source is `references/git/Git/Gitignore 3bd74eaee48c8087a085dc4d6c5c71ba.html` and its Nested gitignore and Patterns child exports.
 - Gitignore covers pattern order, anchors, exceptions, nested scope, diagnostics, and already-tracked files without repeating staging definitions.
 - Its practice continues on main in github-practice and adds two local commits: a sample report followed by ignore rules and eligible sample files.
