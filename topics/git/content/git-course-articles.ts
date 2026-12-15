@@ -26,6 +26,7 @@ import { gitStashingSections } from "./git-stashing-article";
 import { gitRevertSections } from "./git-revert-article";
 import { gitCherryPickSections } from "./git-cherry-pick-article";
 import { gitBisectSections } from "./git-bisect-article";
+import { gitWorktreeSections } from "./git-worktree-article";
 
 function reviewSummary(sections: ArticleSection[]) {
   const blocks = sections.flatMap(section => section.blocks ?? []);
@@ -644,4 +645,25 @@ export const gitCourseArticles: Article[] = [{
   },
   sections: gitBisectSections,
   sources: [{ title: "Git · Bisect reference", url: "https://git-scm.com/docs/git-bisect" }],
+}, {
+  slug: "git-worktree",
+  title: "Git Worktree",
+  excerpt: "Keep a staged draft in one folder while reviewing another branch in a linked checkout, then remove the folder while preserving its history.",
+  topic: "Git",
+  date: "Dec 15, 2026",
+  readTime: "6 min read",
+  accent: "coral",
+  number: "27",
+  series: {
+    title: gitCourseTitle,
+    order: 27,
+    hideSectionNumbers: true,
+    practiceTime: reviewSummary(gitWorktreeSections),
+    nextTitle: "Tag",
+    nextDescription: "Give important commits names you can return to later.",
+    exercise: { id: "try-it-yourself", label: "Work in the linked folder" },
+    illustration: { line: "git worktree add", value: "folders", notes: ["Keep each task open.", "Share the repository."] },
+  },
+  sections: gitWorktreeSections,
+  sources: [{ title: "Git · Worktree reference", url: "https://git-scm.com/docs/git-worktree" }],
 }];

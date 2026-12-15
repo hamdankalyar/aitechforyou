@@ -2,7 +2,13 @@
 
 - Publish one rebuilt lesson at a time, after the user approves the preceding lesson.
 - Repository, Status, Staging, Commit, Git log, Different Hashes, Git Plumbing, cat-file, Trees and Blobs, Storing Data, and Config are implemented so far.
-- Branching, Git Merge, Rebase, Reset, Git Remote, GitHub, Gitignore, Fork, Git Reflog, Conflicts, Squashing, Git Stash, Revert, git cherry-pick, and Bisect are also implemented; Git Worktree is next and requires confirmation.
+- Branching, Git Merge, Rebase, Reset, Git Remote, GitHub, Gitignore, Fork, Git Reflog, Conflicts, Squashing, Git Stash, Revert, git cherry-pick, Bisect, and Git Worktree are also implemented; Tag is next and requires confirmation.
+- The Git Worktree source is `references/git/Git/Git Worktree 3bf74eaee48c80b58e6cfd6528574ed6.html` and all five child exports in its Git Worktree folder.
+- Worktree covers simultaneous checkouts, separate staging areas, shared history, branch markers, linked metadata, removal, and stale-record pruning.
+- The exercise stages session-draft.txt on worktree-draft in fork-practice before adding sibling fork-review on worktree-review from main.
+- A review-note.md commit in the linked folder leaves the original staged draft untouched; the learner then commits that draft separately.
+- Removal deletes the clean fork-review checkout while preserving worktree-review and its commit.
+- The exercise finishes on unchanged main with one new commit each on worktree-draft and worktree-review; no linked practice folder remains.
 - The Bisect source is `references/git/Git/Bisect 3bf74eaee48c80f9ad33fe630582c67e.html` and its How It Works and Automated git bisect child exports.
 - Bisect covers tested boundaries, consistent classification, binary search, skip limits, reset, and automated exit-code handling.
 - The exercise creates bisect-practice from main in fork-practice with five commits across registration.txt, welcome.txt, and closing.txt.

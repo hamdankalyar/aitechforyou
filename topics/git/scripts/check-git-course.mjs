@@ -1,6 +1,6 @@
 // Use --offline before deployment, or pass the deployed base URL for page checks.
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import { inflateSync } from "node:zlib";
@@ -32,6 +32,7 @@ import { gitStashingSections } from "../content/git-stashing-article.ts";
 import { gitRevertSections } from "../content/git-revert-article.ts";
 import { gitCherryPickSections } from "../content/git-cherry-pick-article.ts";
 import { gitBisectSections } from "../content/git-bisect-article.ts";
+import { gitWorktreeSections } from "../content/git-worktree-article.ts";
 import { gitCourseGroups } from "../content/git-course.ts";
 import { gitCourseRedirects } from "../content/git-course-redirects.ts";
 import ts from "typescript";
@@ -63,6 +64,7 @@ const lessonContent = [
   { slug: "git-revert", title: "Revert", sections: gitRevertSections },
   { slug: "git-cherry-pick", title: "git cherry-pick", sections: gitCherryPickSections },
   { slug: "git-bisect", title: "Bisect", sections: gitBisectSections },
+  { slug: "git-worktree", title: "Git Worktree", sections: gitWorktreeSections },
 ];
 for (const { sections } of lessonContent) {
   const ids = sections.map(section => section.id);
@@ -1358,6 +1360,99 @@ try {
   assert.equal(forkGit("rev-parse", "pick-receiver"), pickedCommit);
   assert.equal(forkGit("stash", "list", "--format=%H"), existingStashId);
   assert.equal(forkGit("status", "--porcelain"), "");
+
+  // Linked-checkout fixtures stay within the disposable practice repository's parent.
+  {
+    const worktreeMain = forkGit("rev-parse", "main");
+    const reviewWorktree = join(practice, "fork-review");
+    const assertTemporaryWorktree = candidate => {
+      const withinPractice = relative(realpathSync(practice), realpathSync(candidate));
+      assert.ok(withinPractice && !withinPractice.startsWith("..") && !isAbsolute(withinPractice));
+    };
+    forkGit("switch", "-c", "worktree-draft", "main");
+    const sessionDraft = "Draft a plan for the next session.\n";
+    writeFileSync(join(forkPractice, "session-draft.txt"), sessionDraft);
+    forkGit("add", "session-draft.txt");
+    const stagedSessionDraft = forkGit("diff", "--cached");
+    assert.equal(forkGit("status", "--short"), "A  session-draft.txt");
+    forkGit("worktree", "add", "-b", "worktree-review", "../fork-review", "main");
+    assertTemporaryWorktree(reviewWorktree);
+    const reviewGit = (...args) => githubGit(reviewWorktree, ...args);
+    const listedWorktrees = forkGit("worktree", "list");
+    assert.match(listedWorktrees, /fork-practice.*\[worktree-draft\]/);
+    assert.match(listedWorktrees, /fork-review.*\[worktree-review\]/);
+    assert.match(forkGit("branch", "--no-color"), /^\* worktree-draft$/m);
+    assert.match(forkGit("branch", "--no-color"), /^\+ worktree-review$/m);
+    assert.equal(reviewGit("branch", "--show-current"), "worktree-review");
+    assert.equal(reviewGit("status", "--porcelain"), "");
+    assert.ok(!existsSync(join(reviewWorktree, "session-draft.txt")));
+    assert.equal(forkGit("diff", "--cached"), stagedSessionDraft);
+    assert.equal(reviewGit("diff", "--cached"), "");
+    const reviewNote = "Check that the session instructions are clear.\n";
+    const reviewNotePath = join(reviewWorktree, "review-note.md");
+    writeFileSync(reviewNotePath, reviewNote);
+    reviewGit("add", "review-note.md");
+    reviewGit("commit", "-m", "Add the session review note");
+    const reviewCommit = reviewGit("rev-parse", "HEAD");
+    assert.equal(forkGit("branch", "--show-current"), "worktree-draft");
+    assert.equal(forkGit("status", "--short"), "A  session-draft.txt");
+    assert.equal(forkGit("diff", "--cached"), stagedSessionDraft);
+    assert.equal(readFileSync(join(forkPractice, "session-draft.txt"), "utf8"), sessionDraft);
+    assert.ok(!existsSync(join(forkPractice, "review-note.md")));
+    assert.equal(forkGit("log", "--format=%s", "-1", "worktree-review"), "Add the session review note");
+    assert.equal(forkGit("rev-parse", "worktree-review"), reviewCommit);
+    forkGit("commit", "-m", "Add the next session draft");
+    const draftCommit = forkGit("rev-parse", "HEAD");
+    assert.throws(() => forkGit("switch", "worktree-review"), error => error.status !== 0 && /already (?:used(?: by worktree)?|checked out) at/.test(error.stderr));
+    assert.equal(forkGit("branch", "--show-current"), "worktree-draft");
+    const privateGitDir = reviewGit("rev-parse", "--git-dir");
+    const commonGitDir = reviewGit("rev-parse", "--git-common-dir");
+    assert.equal(realpathSync(privateGitDir), realpathSync(join(forkPractice, ".git", "worktrees", "fork-review")));
+    assert.equal(realpathSync(commonGitDir), realpathSync(join(forkPractice, ".git")));
+    assert.match(readFileSync(join(reviewWorktree, ".git"), "utf8"), /^gitdir: .*\/worktrees\/fork-review\s*$/);
+    assert.equal(reviewGit("status", "--short", "--untracked-files=all", "--ignored"), "");
+
+    // Ordinary removal must protect both untracked files and tracked edits.
+    const pendingReviewPath = join(reviewWorktree, "pending-note.md");
+    writeFileSync(pendingReviewPath, "Preserve this unfinished note.\n");
+    assert.throws(() => forkGit("worktree", "remove", "../fork-review"), error => error.status !== 0 && /modified or untracked files/.test(error.stderr));
+    assert.equal(readFileSync(pendingReviewPath, "utf8"), "Preserve this unfinished note.\n");
+    unlinkSync(pendingReviewPath);
+    writeFileSync(reviewNotePath, reviewNote + "Unfinished review detail.\n");
+    assert.throws(() => forkGit("worktree", "remove", "../fork-review"), error => error.status !== 0 && /modified or untracked files/.test(error.stderr));
+    writeFileSync(reviewNotePath, reviewNote);
+    assert.equal(reviewGit("status", "--short", "--untracked-files=all", "--ignored"), "");
+    assertTemporaryWorktree(reviewWorktree);
+    forkGit("worktree", "remove", "../fork-review");
+    assert.ok(!existsSync(reviewWorktree));
+    assert.ok(!existsSync(privateGitDir));
+    assert.doesNotMatch(forkGit("worktree", "list"), /fork-review/);
+    assert.doesNotMatch(forkGit("branch", "--no-color"), /^\+ worktree-review$/m);
+    assert.equal(forkGit("show", "worktree-review:review-note.md"), reviewNote.trim());
+    assert.equal(forkGit("rev-parse", "worktree-review"), reviewCommit);
+    assert.equal(forkGit("rev-parse", "worktree-draft"), draftCommit);
+    for (const branch of ["worktree-draft", "worktree-review"]) assert.equal(forkGit("rev-list", "--count", `main..${branch}`), "1");
+    forkGit("switch", "main");
+    assert.equal(forkGit("rev-parse", "main"), worktreeMain);
+    assert.equal(forkGit("rev-parse", "bisect-practice"), bisectBad);
+    assert.equal(forkGit("status", "--porcelain"), "");
+
+    // Simulate a missing disposable folder to verify preview and stale-record cleanup.
+    const missingWorktree = join(practice, "worktree-prune-check");
+    forkGit("worktree", "add", "--detach", missingWorktree, "main");
+    assertTemporaryWorktree(missingWorktree);
+    rmSync(realpathSync(missingWorktree), { recursive: true, force: true });
+    assert.match(forkGit("worktree", "list"), /worktree-prune-check/);
+    const prunePreview = spawnSync("git", ["worktree", "prune", "--dry-run", "--verbose"], { cwd: forkPractice, env: configEnv, encoding: "utf8" });
+    assert.equal(prunePreview.status, 0);
+    assert.match(prunePreview.stdout + prunePreview.stderr, /worktree-prune-check/);
+    assert.match(forkGit("worktree", "list"), /worktree-prune-check/, "A dry run retains the stale record");
+    forkGit("worktree", "prune");
+    assert.doesNotMatch(forkGit("worktree", "list"), /worktree-prune-check/);
+    assert.equal((forkGit("worktree", "list", "--porcelain").match(/^worktree /gm) ?? []).length, 1);
+    assert.equal(forkGit("rev-parse", "main"), worktreeMain);
+    assert.equal(forkGit("stash", "list", "--format=%H"), existingStashId);
+  }
 
   // Confirm both supported format names and full identifier lengths independently.
   for (const format of ["sha1", "sha256"]) {
