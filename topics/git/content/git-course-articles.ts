@@ -19,6 +19,7 @@ import { gitRemotesSections } from "./git-remotes-article";
 import { gitGithubSections } from "./git-github-article";
 import { gitGitignoreSections } from "./git-gitignore-article";
 import { gitForkingSections } from "./git-forking-article";
+import { gitReflogSections } from "./git-reflog-article";
 
 function reviewSummary(sections: ArticleSection[]) {
   const blocks = sections.flatMap(section => section.blocks ?? []);
@@ -472,5 +473,30 @@ export const gitCourseArticles: Article[] = [{
     { title: "GitHub · Sync a fork", url: "https://docs.github.com/en/pull-requests/how-tos/work-with-forks/syncing-a-fork" },
     { title: "GitHub · Compare across forks", url: "https://docs.github.com/en/pull-requests/how-tos/create-pull-requests/creating-a-pull-request-from-a-fork" },
     { title: "GitHub · Spoon-Knife practice repository", url: "https://github.com/octocat/Spoon-Knife" },
+  ],
+}, {
+  slug: "git-reflog",
+  title: "Git Reflog",
+  excerpt: "Read local reference history, locate a commit after a reset, and recover a practice file from its recorded contents.",
+  topic: "Git",
+  date: "Dec 15, 2026",
+  readTime: "6 min read",
+  accent: "coral",
+  number: "20",
+  series: {
+    title: gitCourseTitle,
+    order: 20,
+    hideSectionNumbers: true,
+    practiceTime: reviewSummary(gitReflogSections),
+    nextTitle: "Conflicts",
+    nextDescription: "Resolve competing changes when Git cannot combine them automatically.",
+    exercise: { id: "try-it-yourself", label: "Find the recorded note" },
+    illustration: { line: "git reflog · HEAD@{1}", value: "recover", notes: ["Find the earlier position.", "Inspect its contents."] },
+  },
+  sections: gitReflogSections,
+  sources: [
+    { title: "Git · Reference logs", url: "https://git-scm.com/docs/git-reflog" },
+    { title: "Git · Revision selectors", url: "https://git-scm.com/docs/gitrevisions" },
+    { title: "Git · Inspect stored objects", url: "https://git-scm.com/docs/git-cat-file" },
   ],
 }];

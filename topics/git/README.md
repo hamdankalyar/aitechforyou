@@ -2,7 +2,13 @@
 
 - Publish one rebuilt lesson at a time, after the user approves the preceding lesson.
 - Repository, Status, Staging, Commit, Git log, Different Hashes, Git Plumbing, cat-file, Trees and Blobs, Storing Data, and Config are implemented so far.
-- Branching, Git Merge, Rebase, Reset, Git Remote, GitHub, Gitignore, and Fork are also implemented; Git Reflog is next and requires confirmation.
+- Branching, Git Merge, Rebase, Reset, Git Remote, GitHub, Gitignore, Fork, and Git Reflog are also implemented; Conflicts is next and requires confirmation.
+- The Git Reflog source is `references/git/Git/Git Reflog 3bd74eaee48c80449030ccede6fccf22.html` and its Head and Recovery child exports.
+- Git Reflog covers local reference updates, numbered selectors, stable commit identifiers, and recovery limits without repeating object definitions.
+- Its exercise starts on main in fork-practice, creates reflog-practice, commits recovery-note.md, and resets that practice branch to its parent.
+- The learner locates the earlier commit through the reflog and follows its commit, tree, and blob identifiers to inspect the note.
+- Recreating and committing the file adds Restore the recovery note on reflog-practice; the original Add a recovery note commit remains outside branch ancestry.
+- The exercise finishes back on unchanged main; reflog-practice retains one new reachable commit and the earlier fork feature remains intact.
 - The Fork source is `references/git/Git/Fork 3bd74eaee48c80ff88ecd9c53fcd6aba.html`.
 - Fork covers hosted ownership, fork versus clone, origin versus upstream, synchronization, and cross-repository comparison without reteaching pull request basics.
 - The exercise forks octocat/Spoon-Knife, clones it into sibling fork-practice, and publishes add-fork-note to the learner's fork.

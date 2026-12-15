@@ -25,6 +25,7 @@ import { gitRemotesSections } from "../content/git-remotes-article.ts";
 import { gitGithubSections } from "../content/git-github-article.ts";
 import { gitGitignoreSections } from "../content/git-gitignore-article.ts";
 import { gitForkingSections } from "../content/git-forking-article.ts";
+import { gitReflogSections } from "../content/git-reflog-article.ts";
 import { gitCourseGroups } from "../content/git-course.ts";
 import { gitCourseRedirects } from "../content/git-course-redirects.ts";
 import ts from "typescript";
@@ -49,6 +50,7 @@ const lessonContent = [
   { slug: "git-github", title: "GitHub", sections: gitGithubSections },
   { slug: "git-gitignore", title: "Gitignore", sections: gitGitignoreSections },
   { slug: "git-fork", title: "Fork", sections: gitForkingSections },
+  { slug: "git-reflog", title: "Git Reflog", sections: gitReflogSections },
 ];
 for (const { sections } of lessonContent) {
   const ids = sections.map(section => section.id);
@@ -790,6 +792,61 @@ try {
   assert.equal(forkGit("status", "--porcelain"), "");
   assert.equal(existsSync(join(forkPractice, "fork-note.md")), false);
   assert.equal(forkGit("show", "add-fork-note:fork-note.md"), forkNote.trim());
+
+  // Recover a committed file from local reference history after a controlled reset.
+  const reflogBase = forkGit("rev-parse", "main");
+  assert.equal(forkGit("status", "--porcelain"), "");
+  forkGit("switch", "main");
+  forkGit("switch", "-c", "reflog-practice");
+  const recoveryContents = "A note worth recovering.\n";
+  writeFileSync(join(forkPractice, "recovery-note.md"), recoveryContents);
+  forkGit("add", "recovery-note.md");
+  forkGit("commit", "-m", "Add a recovery note");
+  const lostReflogCommit = forkGit("rev-parse", "HEAD");
+  assert.equal(forkGit("status", "--porcelain"), "");
+  forkGit("reset", "--hard", "HEAD~1");
+  assert.equal(forkGit("rev-parse", "HEAD"), reflogBase);
+  assert.equal(forkGit("rev-parse", "main"), reflogBase);
+  assert.equal(existsSync(join(forkPractice, "recovery-note.md")), false);
+  assert.doesNotMatch(forkGit("log", "--format=%s", "-3"), /Add a recovery note/);
+  assert.match(forkGit("reflog", "-4"), /HEAD@\{0\}: reset: moving to HEAD~1/);
+  assert.match(forkGit("reflog", "-4"), /HEAD@\{1\}: commit: Add a recovery note/);
+  assert.equal(forkGit("rev-parse", "HEAD@{0}"), reflogBase);
+  assert.equal(forkGit("rev-parse", "HEAD@{1}"), lostReflogCommit);
+  assert.notEqual(forkGit("rev-parse", "HEAD@{1}"), forkGit("rev-parse", "HEAD~1"));
+  assert.equal(forkGit("rev-parse", "reflog-practice@{1}"), lostReflogCommit);
+  const recoveredCommitObject = forkGit("cat-file", "-p", lostReflogCommit);
+  assert.match(recoveredCommitObject, /Add a recovery note$/);
+  const recoveredTreeId = recoveredCommitObject.match(/^tree ([0-9a-f]+)$/m)?.[1];
+  assert.ok(recoveredTreeId, "The located commit provides a tree identifier");
+  const recoveredTreeObject = forkGit("cat-file", "-p", recoveredTreeId);
+  const recoveredBlobId = recoveredTreeObject.match(/^100644 blob ([0-9a-f]+)\trecovery-note\.md$/m)?.[1];
+  assert.ok(recoveredBlobId, "The tree provides the practice file's blob identifier");
+  assert.equal(forkGit("cat-file", "-p", recoveredBlobId), recoveryContents.trim());
+  assert.equal(existsSync(join(forkPractice, "recovery-note.md")), false, "Inspecting objects must not recreate the working file");
+  assert.equal(forkGit("rev-parse", "HEAD@{1}"), lostReflogCommit, "Read-only inspection leaves the selector unchanged");
+  writeFileSync(join(forkPractice, "recovery-note.md"), recoveryContents);
+  forkGit("add", "recovery-note.md");
+  forkGit("commit", "-m", "Restore the recovery note");
+  const restoredReflogCommit = forkGit("rev-parse", "HEAD");
+  assert.notEqual(restoredReflogCommit, lostReflogCommit);
+  assert.equal(forkGit("show", "HEAD:recovery-note.md"), recoveryContents.trim());
+  assert.equal(forkGit("rev-list", "--count", `${reflogBase}..HEAD`), "1");
+  assert.doesNotMatch(forkGit("log", "--format=%s"), /Add a recovery note/);
+  assert.match(forkGit("reflog", "-4"), /commit: Add a recovery note/);
+  assert.equal(forkGit("rev-parse", "HEAD@{1}"), reflogBase, "A new commit shifts the numbered entry");
+  forkGit("switch", "main");
+  assert.equal(forkGit("rev-parse", "main"), reflogBase);
+  assert.equal(forkGit("rev-parse", "HEAD@{1}"), restoredReflogCommit, "Switching branches records another HEAD entry");
+  assert.equal(forkGit("rev-parse", "add-fork-note"), forkFeature);
+  assert.equal(forkGit("status", "--porcelain"), "");
+  assert.equal(existsSync(join(forkPractice, "recovery-note.md")), false);
+  assert.equal(forkGit("cat-file", "-p", recoveredBlobId), recoveryContents.trim());
+  const reflogClone = join(practice, "reflog-clone");
+  githubGit(practice, "clone", "--no-local", forkPractice, reflogClone);
+  const cloneReflog = githubGit(reflogClone, "reflog", "show", "--all", "--format=%H %gs");
+  assert.doesNotMatch(cloneReflog, /reset: moving to HEAD~1|commit: Add a recovery note/);
+  assert.ok(!cloneReflog.includes(lostReflogCommit), "Cloning must not copy the source's recorded reference updates");
 
   // Confirm both supported format names and full identifier lengths independently.
   for (const format of ["sha1", "sha256"]) {

@@ -44,6 +44,9 @@ export const gitCourseGroups = [
   { id: "fork", title: "Fork", lessons: [
     { href: "/articles/git-fork" },
   ] },
+  { id: "reflog", title: "Git Reflog", lessons: [
+    { href: "/articles/git-reflog" },
+  ] },
 ];
 
 export function getGitCourseLessons(articles: Article[]) {
