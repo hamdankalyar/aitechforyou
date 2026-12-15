@@ -26,6 +26,7 @@ import { gitGithubSections } from "../content/git-github-article.ts";
 import { gitGitignoreSections } from "../content/git-gitignore-article.ts";
 import { gitForkingSections } from "../content/git-forking-article.ts";
 import { gitReflogSections } from "../content/git-reflog-article.ts";
+import { gitConflictsSections } from "../content/git-conflicts-article.ts";
 import { gitCourseGroups } from "../content/git-course.ts";
 import { gitCourseRedirects } from "../content/git-course-redirects.ts";
 import ts from "typescript";
@@ -51,6 +52,7 @@ const lessonContent = [
   { slug: "git-gitignore", title: "Gitignore", sections: gitGitignoreSections },
   { slug: "git-fork", title: "Fork", sections: gitForkingSections },
   { slug: "git-reflog", title: "Git Reflog", sections: gitReflogSections },
+  { slug: "git-conflicts", title: "Conflicts", sections: gitConflictsSections },
 ];
 for (const { sections } of lessonContent) {
   const ids = sections.map(section => section.id);
@@ -847,6 +849,110 @@ try {
   const cloneReflog = githubGit(reflogClone, "reflog", "show", "--all", "--format=%H %gs");
   assert.doesNotMatch(cloneReflog, /reset: moving to HEAD~1|commit: Add a recovery note/);
   assert.ok(!cloneReflog.includes(lostReflogCommit), "Cloning must not copy the source's recorded reference updates");
+
+  // Resolve the same competing edits by merge and rebase without moving main.
+  forkGit("config", "merge.conflictStyle", "merge");
+  forkGit("config", "rerere.enabled", "false");
+  const meetingStart = "Activities: introduction.\n";
+  const meetingDemo = "Activities: introduction and a demo.\n";
+  const meetingQuestions = "Activities: introduction and questions.\n";
+  const meetingResolved = "Activities: introduction, a demo, and questions.\n";
+  const meetingPath = join(forkPractice, "meeting.md");
+  forkGit("switch", "-c", "conflict-base");
+  writeFileSync(meetingPath, meetingStart);
+  forkGit("add", "meeting.md");
+  forkGit("commit", "-m", "Start a session plan");
+  const conflictAncestor = forkGit("rev-parse", "HEAD");
+  forkGit("switch", "-c", "conflict-topic");
+  writeFileSync(meetingPath, meetingDemo);
+  forkGit("add", "meeting.md");
+  forkGit("commit", "-m", "Add a session demo");
+  const conflictTopicTip = forkGit("rev-parse", "HEAD");
+  forkGit("switch", "conflict-base");
+  writeFileSync(meetingPath, meetingQuestions);
+  forkGit("add", "meeting.md");
+  forkGit("commit", "-m", "Add session questions");
+  const conflictBaseTip = forkGit("rev-parse", "HEAD");
+  forkGit("branch", "conflict-replay", "conflict-topic");
+  forkGit("switch", "-c", "conflict-merge");
+  const expectMeetingConflict = action => assert.throws(action, error => error.status !== 0 && /CONFLICT.*meeting\.md/.test(error.stdout));
+  expectMeetingConflict(() => forkGit("merge", "conflict-topic"));
+  assert.equal(forkGit("branch", "--show-current"), "conflict-merge");
+  assert.equal(forkGit("rev-parse", "HEAD"), conflictBaseTip);
+  assert.equal(forkGit("diff", "--name-only", "--diff-filter=U"), "meeting.md");
+  assert.match(forkGit("status"), /both modified:\s+meeting\.md/);
+  const meetingMarkers = `<<<<<<< HEAD\n${meetingQuestions}=======\n${meetingDemo}>>>>>>> conflict-topic\n`;
+  assert.equal(readFileSync(meetingPath, "utf8"), meetingMarkers);
+  forkGit("checkout", "--ours", "--", "meeting.md");
+  assert.equal(readFileSync(meetingPath, "utf8"), meetingQuestions);
+  assert.equal(forkGit("diff", "--name-only", "--diff-filter=U"), "meeting.md", "Choosing a version does not stage it");
+  forkGit("checkout", "--theirs", "--", "meeting.md");
+  assert.equal(readFileSync(meetingPath, "utf8"), meetingDemo);
+  forkGit("merge", "--abort");
+  assert.equal(forkGit("rev-parse", "HEAD"), conflictBaseTip);
+  assert.equal(readFileSync(meetingPath, "utf8"), meetingQuestions);
+  expectMeetingConflict(() => forkGit("merge", "conflict-topic"));
+  // A staged marker is still rejected by the advertised review command.
+  forkGit("add", "meeting.md");
+  assert.throws(() => forkGit("diff", "--cached", "--check"), error => error.status !== 0 && /conflict marker/.test(error.stdout));
+  writeFileSync(meetingPath, meetingResolved);
+  forkGit("add", "meeting.md");
+  assert.equal(forkGit("diff", "--cached", "--check"), "");
+  assert.equal(forkGit("diff", "--name-only", "--diff-filter=U"), "");
+  assert.match(forkGit("status"), /All conflicts fixed but you are still merging/);
+  forkGit("commit", "-m", "Combine the session activities");
+  assert.equal(forkGit("show", "-s", "--format=%P", "HEAD"), `${conflictBaseTip} ${conflictTopicTip}`);
+  assert.equal(forkGit("show", "HEAD:meeting.md"), meetingResolved.trim());
+  forkGit("switch", "conflict-replay");
+  expectMeetingConflict(() => forkGit("rebase", "conflict-base"));
+  assert.equal(forkGit("branch", "--show-current"), "", "A paused replay has detached HEAD");
+  assert.match(forkGit("status"), /rebase in progress/);
+  forkGit("checkout", "--ours", "--", "meeting.md");
+  assert.equal(readFileSync(meetingPath, "utf8"), meetingQuestions, "Rebase ours is the base-side version here");
+  forkGit("checkout", "--theirs", "--", "meeting.md");
+  assert.equal(readFileSync(meetingPath, "utf8"), meetingDemo, "Rebase theirs is the replayed topic version");
+  forkGit("rebase", "--abort");
+  assert.equal(forkGit("rev-parse", "HEAD"), conflictTopicTip);
+  assert.equal(forkGit("branch", "--show-current"), "conflict-replay");
+  expectMeetingConflict(() => forkGit("rebase", "conflict-base"));
+  writeFileSync(meetingPath, meetingResolved);
+  forkGit("add", "meeting.md");
+  assert.equal(forkGit("diff", "--cached", "--check"), "");
+  forkGit("-c", "core.editor=true", "rebase", "--continue");
+  assert.equal(forkGit("branch", "--show-current"), "conflict-replay");
+  assert.equal(forkGit("rev-parse", "HEAD^"), conflictBaseTip);
+  assert.notEqual(forkGit("rev-parse", "HEAD"), conflictTopicTip);
+  assert.equal(forkGit("show", "HEAD:meeting.md"), meetingResolved.trim());
+  assert.equal(forkGit("rev-parse", "conflict-topic"), conflictTopicTip);
+  assert.equal(forkGit("rev-parse", "conflict-base"), conflictBaseTip);
+  // Equivalent changes can be skipped without dropping the actual demo requirement.
+  forkGit("switch", "-c", "equivalent-demo", conflictAncestor);
+  forkGit("cherry-pick", conflictTopicTip);
+  forkGit("commit", "--amend", "-m", "Record an equivalent demo proposal");
+  assert.notEqual(forkGit("rev-parse", "HEAD"), conflictTopicTip);
+  forkGit("rebase", "conflict-topic");
+  assert.equal(forkGit("rev-parse", "HEAD"), conflictTopicTip);
+  assert.equal(readFileSync(meetingPath, "utf8"), meetingDemo);
+  // Opt-in rerere reuses the file resolution but leaves staging to the reviewer.
+  forkGit("config", "--local", "rerere.enabled", "true");
+  forkGit("config", "--local", "rerere.autoupdate", "false");
+  forkGit("switch", "-c", "resolution-recording", "conflict-base");
+  expectMeetingConflict(() => forkGit("merge", "conflict-topic"));
+  writeFileSync(meetingPath, meetingResolved);
+  forkGit("add", "meeting.md");
+  forkGit("commit", "-m", "Record the reviewed resolution");
+  forkGit("switch", "-c", "resolution-reuse", "conflict-base");
+  expectMeetingConflict(() => forkGit("merge", "conflict-topic"));
+  assert.equal(readFileSync(meetingPath, "utf8"), meetingResolved);
+  assert.equal(forkGit("diff", "--name-only", "--diff-filter=U"), "meeting.md", "Rerere without autoupdate does not stage the reused result");
+  forkGit("add", "meeting.md");
+  forkGit("commit", "-m", "Accept the reviewed reused resolution");
+  forkGit("switch", "main");
+  assert.equal(forkGit("rev-parse", "main"), reflogBase);
+  assert.equal(forkGit("rev-parse", "reflog-practice"), restoredReflogCommit);
+  assert.equal(forkGit("rev-parse", "add-fork-note"), forkFeature);
+  assert.equal(forkGit("status", "--porcelain"), "");
+  assert.equal(existsSync(meetingPath), false);
 
   // Confirm both supported format names and full identifier lengths independently.
   for (const format of ["sha1", "sha256"]) {

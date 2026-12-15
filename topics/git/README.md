@@ -2,7 +2,13 @@
 
 - Publish one rebuilt lesson at a time, after the user approves the preceding lesson.
 - Repository, Status, Staging, Commit, Git log, Different Hashes, Git Plumbing, cat-file, Trees and Blobs, Storing Data, and Config are implemented so far.
-- Branching, Git Merge, Rebase, Reset, Git Remote, GitHub, Gitignore, Fork, and Git Reflog are also implemented; Conflicts is next and requires confirmation.
+- Branching, Git Merge, Rebase, Reset, Git Remote, GitHub, Gitignore, Fork, Git Reflog, and Conflicts are also implemented; Squashing is next and requires confirmation.
+- The Conflicts source is `references/git/Git/Conflicts 3bd74eaee48c8023ba62f1c160c0a1e6.html` and its checkout, rebase, side-selection, detached HEAD, and rerere child exports.
+- Conflicts focuses on resolving files, staging decisions, operation controls, rebase side labels, equivalent patches, and reviewing reused resolutions.
+- The exercise starts on main in fork-practice and creates competing meeting.md edits on conflict-base and conflict-topic.
+- conflict-merge resolves the merge while conflict-replay independently resolves a rebase of the preserved topic proposal onto conflict-base.
+- Both results retain the introduction, demo, and questions; conflict-base and conflict-topic preserve the original proposals.
+- The exercise returns to unchanged main; optional rerere configuration applies locally to future conflicts rather than changing global settings.
 - The Git Reflog source is `references/git/Git/Git Reflog 3bd74eaee48c80449030ccede6fccf22.html` and its Head and Recovery child exports.
 - Git Reflog covers local reference updates, numbered selectors, stable commit identifiers, and recovery limits without repeating object definitions.
 - Its exercise starts on main in fork-practice, creates reflog-practice, commits recovery-note.md, and resets that practice branch to its parent.

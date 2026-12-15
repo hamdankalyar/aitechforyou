@@ -20,6 +20,7 @@ import { gitGithubSections } from "./git-github-article";
 import { gitGitignoreSections } from "./git-gitignore-article";
 import { gitForkingSections } from "./git-forking-article";
 import { gitReflogSections } from "./git-reflog-article";
+import { gitConflictsSections } from "./git-conflicts-article";
 
 function reviewSummary(sections: ArticleSection[]) {
   const blocks = sections.flatMap(section => section.blocks ?? []);
@@ -498,5 +499,32 @@ export const gitCourseArticles: Article[] = [{
     { title: "Git · Reference logs", url: "https://git-scm.com/docs/git-reflog" },
     { title: "Git · Revision selectors", url: "https://git-scm.com/docs/gitrevisions" },
     { title: "Git · Inspect stored objects", url: "https://git-scm.com/docs/git-cat-file" },
+  ],
+}, {
+  slug: "git-conflicts",
+  title: "Conflicts",
+  excerpt: "Resolve competing edits during merge and rebase, understand side labels, and review reused conflict resolutions.",
+  topic: "Git",
+  date: "Dec 15, 2026",
+  readTime: "9 min read",
+  accent: "coral",
+  number: "21",
+  series: {
+    title: gitCourseTitle,
+    order: 21,
+    hideSectionNumbers: true,
+    practiceTime: reviewSummary(gitConflictsSections),
+    nextTitle: "Squashing",
+    nextDescription: "Combine related work into a smaller set of commits.",
+    exercise: { id: "try-it-yourself", label: "Resolve both proposals" },
+    illustration: { line: "edit · add · continue", value: "resolve", notes: ["Read both changes.", "Keep the intended result."] },
+  },
+  sections: gitConflictsSections,
+  sources: [
+    { title: "Git · Resolve merge conflicts", url: "https://git-scm.com/docs/git-merge" },
+    { title: "Git · Select conflict sides", url: "https://git-scm.com/docs/git-checkout" },
+    { title: "Git · Resolve replay conflicts", url: "https://git-scm.com/docs/git-rebase" },
+    { title: "Git · Reuse recorded resolutions", url: "https://git-scm.com/docs/git-rerere" },
+    { title: "Git · Resolution reuse configuration", url: "https://git-scm.com/docs/git-config#Documentation/git-config.txt-rerereautoUpdate" },
   ],
 }];

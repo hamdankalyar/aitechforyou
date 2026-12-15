@@ -37,7 +37,7 @@ export const gitCourseRedirects = [
   },
   {
     "source": "/articles/a-conflict-is-a-question-you-can-answer",
-    "destination": "/courses/git",
+    "destination": "/articles/git-conflicts",
     "permanent": false
   },
   {
