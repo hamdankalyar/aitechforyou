@@ -31,6 +31,7 @@ import { gitSquashingSections } from "../content/git-squashing-article.ts";
 import { gitStashingSections } from "../content/git-stashing-article.ts";
 import { gitRevertSections } from "../content/git-revert-article.ts";
 import { gitCherryPickSections } from "../content/git-cherry-pick-article.ts";
+import { gitBisectSections } from "../content/git-bisect-article.ts";
 import { gitCourseGroups } from "../content/git-course.ts";
 import { gitCourseRedirects } from "../content/git-course-redirects.ts";
 import ts from "typescript";
@@ -61,6 +62,7 @@ const lessonContent = [
   { slug: "git-stash", title: "Git Stash", sections: gitStashingSections },
   { slug: "git-revert", title: "Revert", sections: gitRevertSections },
   { slug: "git-cherry-pick", title: "git cherry-pick", sections: gitCherryPickSections },
+  { slug: "git-bisect", title: "Bisect", sections: gitBisectSections },
 ];
 for (const { sections } of lessonContent) {
   const ids = sections.map(section => section.id);
@@ -1263,6 +1265,98 @@ try {
   assert.equal(forkGit("rev-parse", "pick-receiver"), pickedCommit);
   forkGit("switch", "main");
   assert.equal(forkGit("rev-parse", "main"), pickBase);
+  assert.equal(forkGit("status", "--porcelain"), "");
+
+  // Both bisect workflows must locate the introducing change without altering history.
+  const bisectMain = forkGit("rev-parse", "main");
+  forkGit("switch", "-c", "bisect-practice", "main");
+  const bisectVersions = [
+    ["registration.txt", "Registration: open\n", "Open session registration"],
+    ["welcome.txt", "Welcome to the session.\n", "Add the welcome greeting"],
+    ["registration.txt", "Registration: closed\n", "Update the registration setting"],
+    ["closing.txt", "Thank you for joining.\n", "Add the closing message"],
+    ["welcome.txt", "Welcome to the session.\nPlease take a seat.\n", "Extend the welcome greeting"],
+  ];
+  const bisectCommits = [];
+  for (const [file, contents, message] of bisectVersions) {
+    writeFileSync(join(forkPractice, file), contents);
+    forkGit("add", file);
+    forkGit("commit", "-m", message);
+    bisectCommits.push(forkGit("rev-parse", "HEAD"));
+  }
+  const [bisectGood, , bisectFirstBad, , bisectBad] = bisectCommits;
+  const bisectTree = forkGit("rev-parse", "HEAD^{tree}");
+  assert.equal(forkGit("show", `${bisectGood}:registration.txt`), "Registration: open");
+  assert.equal(forkGit("show", `${bisectBad}:registration.txt`), "Registration: closed");
+  forkGit("bisect", "start");
+  forkGit("bisect", "good", bisectGood);
+  let bisectOutput = forkGit("bisect", "bad", bisectBad);
+  let manualCandidates = 0;
+  while (!/is the first '?bad'? commit/.test(bisectOutput)) {
+    assert.ok(++manualCandidates <= 4, "The small bisect must converge");
+    assert.equal(forkGit("branch", "--show-current"), "", "Candidate inspection uses detached HEAD");
+    const setting = forkGit("show", "HEAD:registration.txt");
+    assert.ok(["Registration: open", "Registration: closed"].includes(setting));
+    bisectOutput = forkGit("bisect", setting === "Registration: open" ? "good" : "bad");
+  }
+  assert.ok(manualCandidates > 0);
+  assert.match(bisectOutput, new RegExp(`${bisectFirstBad} is the first '?bad'? commit`));
+  assert.equal(forkGit("rev-parse", "refs/bisect/bad"), bisectFirstBad);
+  assert.match(forkGit("show", bisectFirstBad, "--", "registration.txt"), /-Registration: open\n\+Registration: closed/);
+  const assertBisectReturn = () => {
+    assert.equal(forkGit("branch", "--show-current"), "bisect-practice");
+    assert.equal(forkGit("rev-parse", "HEAD"), bisectBad);
+    assert.equal(forkGit("rev-parse", "HEAD^{tree}"), bisectTree);
+    assert.equal(forkGit("rev-list", "--count", "main..HEAD"), "5");
+    assert.equal(forkGit("status", "--porcelain"), "");
+    assert.equal(forkGit("for-each-ref", "--format=%(refname)", "refs/bisect/"), "");
+  };
+  forkGit("bisect", "reset");
+  assertBisectReturn();
+
+  // Execute the exact learner-facing checker, stored outside the changing checkout.
+  const bisectCheckerParagraph = gitBisectSections.find(section => section.id === "automate-the-check").paragraphs.find(paragraph => typeof paragraph !== "string" && paragraph.code?.includes('require("node:fs")'));
+  const bisectChecker = join(practice, "check-registration.cjs");
+  writeFileSync(bisectChecker, bisectCheckerParagraph.code);
+  const checkerStatus = cwd => {
+    try {
+      execFileSync(process.execPath, [bisectChecker], { cwd, env: configEnv, stdio: "pipe" });
+      return 0;
+    } catch (error) {
+      if (typeof error.status !== "number") throw error;
+      return error.status;
+    }
+  };
+  assert.equal(checkerStatus(forkPractice), 1, "The known bad endpoint must fail the checker");
+  const checkerFixture = join(practice, "bisect-checker-fixture");
+  mkdirSync(checkerFixture);
+  assert.equal(checkerStatus(checkerFixture), 125, "Missing files are untestable");
+  writeFileSync(join(checkerFixture, "registration.txt"), "Registration: open\r\n");
+  assert.equal(checkerStatus(checkerFixture), 0);
+  writeFileSync(join(checkerFixture, "registration.txt"), "Unexpected setting\n");
+  assert.equal(checkerStatus(checkerFixture), 128, "Unexpected settings stop the run");
+  forkGit("bisect", "start", bisectBad, bisectGood);
+  const automatedBisect = forkGit("bisect", "run", "node", "../check-registration.cjs");
+  assert.match(automatedBisect, new RegExp(`${bisectFirstBad} is the first '?bad'? commit`));
+  assert.equal(forkGit("rev-parse", "refs/bisect/bad"), bisectFirstBad);
+  forkGit("bisect", "reset");
+  assertBisectReturn();
+
+  // Skipping the introducing commit leaves an ambiguous result rather than a false answer.
+  forkGit("bisect", "start", bisectCommits[3], bisectCommits[1]);
+  assert.equal(forkGit("rev-parse", "HEAD"), bisectFirstBad);
+  assert.throws(() => forkGit("bisect", "skip"), error => error.status !== 0 && /first '?bad'? commit could be any of/.test(error.stdout));
+  forkGit("bisect", "reset");
+  assertBisectReturn();
+  // Leaving an unfinished search also restores the original branch tip.
+  forkGit("bisect", "start", bisectBad, bisectGood);
+  forkGit("bisect", "reset");
+  assertBisectReturn();
+  forkGit("switch", "main");
+  assert.equal(forkGit("rev-parse", "main"), bisectMain);
+  assert.equal(forkGit("rev-parse", "pick-source"), pickCommit);
+  assert.equal(forkGit("rev-parse", "pick-receiver"), pickedCommit);
+  assert.equal(forkGit("stash", "list", "--format=%H"), existingStashId);
   assert.equal(forkGit("status", "--porcelain"), "");
 
   // Confirm both supported format names and full identifier lengths independently.

@@ -2,7 +2,13 @@
 
 - Publish one rebuilt lesson at a time, after the user approves the preceding lesson.
 - Repository, Status, Staging, Commit, Git log, Different Hashes, Git Plumbing, cat-file, Trees and Blobs, Storing Data, and Config are implemented so far.
-- Branching, Git Merge, Rebase, Reset, Git Remote, GitHub, Gitignore, Fork, Git Reflog, Conflicts, Squashing, Git Stash, Revert, and git cherry-pick are also implemented; Bisect is next and requires confirmation.
+- Branching, Git Merge, Rebase, Reset, Git Remote, GitHub, Gitignore, Fork, Git Reflog, Conflicts, Squashing, Git Stash, Revert, git cherry-pick, and Bisect are also implemented; Git Worktree is next and requires confirmation.
+- The Bisect source is `references/git/Git/Bisect 3bf74eaee48c80f9ad33fe630582c67e.html` and its How It Works and Automated git bisect child exports.
+- Bisect covers tested boundaries, consistent classification, binary search, skip limits, reset, and automated exit-code handling.
+- The exercise creates bisect-practice from main in fork-practice with five commits across registration.txt, welcome.txt, and closing.txt.
+- Manual and automated searches identify the third commit, Update the registration setting, as the first closed-registration version.
+- The Node.js checker lives beside fork-practice as check-registration.cjs so historical checkouts cannot replace it.
+- The exercise returns to unchanged main; bisect-practice retains all five commits without repairing the deliberate problem.
 - The git cherry-pick source is `references/git/Git/git cherry-pick 3be74eaee48c80118cdbe36f7797df06.html`.
 - Cherry-pick covers selecting one change, its receiving branch, source preservation, dependency checks, and operation-specific conflict controls.
 - The exercise creates pick-source from main in fork-practice with independent room-plan.md and contact-note.md commits.

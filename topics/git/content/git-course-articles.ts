@@ -25,6 +25,7 @@ import { gitSquashingSections } from "./git-squashing-article";
 import { gitStashingSections } from "./git-stashing-article";
 import { gitRevertSections } from "./git-revert-article";
 import { gitCherryPickSections } from "./git-cherry-pick-article";
+import { gitBisectSections } from "./git-bisect-article";
 
 function reviewSummary(sections: ArticleSection[]) {
   const blocks = sections.flatMap(section => section.blocks ?? []);
@@ -622,4 +623,25 @@ export const gitCourseArticles: Article[] = [{
   },
   sections: gitCherryPickSections,
   sources: [{ title: "Git · Cherry-pick reference", url: "https://git-scm.com/docs/git-cherry-pick" }],
+}, {
+  slug: "git-bisect",
+  title: "Bisect",
+  excerpt: "Find the commit that introduced a problem with tested good and bad boundaries, then repeat the search with an automated checker.",
+  topic: "Git",
+  date: "Dec 15, 2026",
+  readTime: "7 min read",
+  accent: "coral",
+  number: "26",
+  series: {
+    title: gitCourseTitle,
+    order: 26,
+    hideSectionNumbers: true,
+    practiceTime: reviewSummary(gitBisectSections),
+    nextTitle: "Git Worktree",
+    nextDescription: "Work with separate branch checkouts from the same repository.",
+    exercise: { id: "try-it-yourself", label: "Find the first bad commit" },
+    illustration: { line: "good · test · bad", value: "bisect", notes: ["Narrow the range.", "Find the change."] },
+  },
+  sections: gitBisectSections,
+  sources: [{ title: "Git · Bisect reference", url: "https://git-scm.com/docs/git-bisect" }],
 }];
