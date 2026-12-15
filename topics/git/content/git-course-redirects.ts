@@ -57,7 +57,7 @@ export const gitCourseRedirects = [
   },
   {
     "source": "/articles/put-unfinished-work-on-a-shelf",
-    "destination": "/courses/git",
+    "destination": "/articles/git-stash",
     "permanent": false
   },
   {

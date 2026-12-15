@@ -28,6 +28,7 @@ import { gitForkingSections } from "../content/git-forking-article.ts";
 import { gitReflogSections } from "../content/git-reflog-article.ts";
 import { gitConflictsSections } from "../content/git-conflicts-article.ts";
 import { gitSquashingSections } from "../content/git-squashing-article.ts";
+import { gitStashingSections } from "../content/git-stashing-article.ts";
 import { gitCourseGroups } from "../content/git-course.ts";
 import { gitCourseRedirects } from "../content/git-course-redirects.ts";
 import ts from "typescript";
@@ -55,6 +56,7 @@ const lessonContent = [
   { slug: "git-reflog", title: "Git Reflog", sections: gitReflogSections },
   { slug: "git-conflicts", title: "Conflicts", sections: gitConflictsSections },
   { slug: "git-squashing", title: "Squashing", sections: gitSquashingSections },
+  { slug: "git-stash", title: "Git Stash", sections: gitStashingSections },
 ];
 for (const { sections } of lessonContent) {
   const ids = sections.map(section => section.id);
@@ -1017,6 +1019,100 @@ try {
   assert.equal(forkGit("show", "squash-practice:checklist.md"), checklistVersions[2].trim());
   assert.equal(forkGit("show", "conflict-merge:meeting.md"), meetingResolved.trim());
   assert.equal(forkGit("show", "conflict-replay:meeting.md"), meetingResolved.trim());
+
+  // Save and restore two independent drafts while preserving a pre-existing stash.
+  writeFileSync(join(forkPractice, "older-draft.md"), "Keep this unrelated draft.\n");
+  forkGit("stash", "push", "-u", "-m", "Existing draft to retain");
+  const existingStashId = forkGit("rev-parse", "stash@{0}");
+  forkGit("switch", "-c", "stash-practice", "squash-practice");
+  const stashStart = forkGit("rev-parse", "HEAD");
+  const setupChecklist = checklistVersions[2] + "- Check the projector.\n";
+  const agendaDraft = "Discuss the demo order.\n";
+  const guestDraft = "Invite a guest for questions.\n";
+  const stashExcludeFile = join(forkPractice, ".git", "info", "exclude");
+  const stashOriginalExcludes = readFileSync(stashExcludeFile, "utf8");
+  writeFileSync(stashExcludeFile, stashOriginalExcludes + "\nstash-ignored.tmp\n");
+  writeFileSync(join(forkPractice, "stash-ignored.tmp"), "Ignored fixture.\n");
+  writeFileSync(join(forkPractice, "checklist.md"), setupChecklist);
+  writeFileSync(join(forkPractice, "draft-agenda.md"), agendaDraft);
+  forkGit("stash", "push", "-m", "Tracked-only scope check");
+  assert.equal(readFileSync(join(forkPractice, "checklist.md"), "utf8"), checklistVersions[2]);
+  assert.equal(existsSync(join(forkPractice, "draft-agenda.md")), true, "Default stash must leave untracked files behind");
+  forkGit("stash", "pop");
+  forkGit("stash", "push", "-u", "-m", "Draft the session setup");
+  const setupStashId = forkGit("rev-parse", "stash@{0}");
+  assert.equal(forkGit("rev-parse", "HEAD"), stashStart);
+  assert.equal(readFileSync(join(forkPractice, "checklist.md"), "utf8"), checklistVersions[2]);
+  assert.equal(existsSync(join(forkPractice, "draft-agenda.md")), false);
+  assert.equal(existsSync(join(forkPractice, "stash-ignored.tmp")), true, "-u must leave ignored files behind");
+  assert.equal(forkGit("status", "--porcelain"), "");
+  forkGit("switch", "main");
+  assert.equal(forkGit("rev-parse", "stash@{0}"), setupStashId, "Stashes remain available across branches");
+  forkGit("switch", "stash-practice");
+  writeFileSync(join(forkPractice, "guest-note.md"), guestDraft);
+  forkGit("add", "guest-note.md");
+  forkGit("stash", "push", "-m", "Draft the guest invitation");
+  const guestStashId = forkGit("rev-parse", "stash@{0}");
+  assert.equal(forkGit("rev-parse", "stash@{1}"), setupStashId);
+  assert.equal(forkGit("rev-parse", "stash@{2}"), existingStashId);
+  assert.equal(forkGit("status", "--porcelain"), "");
+  const setupPatch = forkGit("stash", "show", "-p", "--include-untracked", "stash@{1}");
+  assert.match(setupPatch, /Check the projector/);
+  assert.match(setupPatch, /Discuss the demo order/);
+  forkGit("stash", "apply", "stash@{1}");
+  assert.equal(readFileSync(join(forkPractice, "checklist.md"), "utf8"), setupChecklist);
+  assert.equal(readFileSync(join(forkPractice, "draft-agenda.md"), "utf8"), agendaDraft);
+  assert.equal(forkGit("ls-files", "draft-agenda.md"), "");
+  assert.equal(existsSync(join(forkPractice, "guest-note.md")), false);
+  assert.equal(forkGit("rev-parse", "stash@{1}"), setupStashId, "Apply must retain its saved entry");
+  forkGit("add", "checklist.md", "draft-agenda.md");
+  forkGit("commit", "-m", "Complete the session setup");
+  forkGit("stash", "drop", "stash@{1}");
+  assert.equal(forkGit("rev-parse", "stash@{0}"), guestStashId);
+  assert.equal(forkGit("rev-parse", "stash@{1}"), existingStashId, "Dropping a selected entry renumbers older entries");
+  forkGit("stash", "pop", "--index", "stash@{0}");
+  assert.equal(forkGit("status", "--porcelain"), "A  guest-note.md");
+  assert.equal(readFileSync(join(forkPractice, "guest-note.md"), "utf8"), guestDraft);
+  assert.equal(readFileSync(join(forkPractice, "checklist.md"), "utf8"), setupChecklist);
+  assert.equal(forkGit("rev-parse", "stash@{0}"), existingStashId, "Successful pop removes only its selected entry");
+  forkGit("commit", "-m", "Add the guest invitation");
+  assert.equal(forkGit("rev-list", "--count", "squash-practice..HEAD"), "2");
+  assert.equal(forkGit("status", "--porcelain"), "");
+  forkGit("stash", "push", "--all", "-m", "Ignored scope check");
+  assert.equal(existsSync(join(forkPractice, "stash-ignored.tmp")), false);
+  forkGit("stash", "pop");
+  assert.equal(readFileSync(join(forkPractice, "stash-ignored.tmp"), "utf8"), "Ignored fixture.\n");
+  unlinkSync(join(forkPractice, "stash-ignored.tmp"));
+  writeFileSync(stashExcludeFile, stashOriginalExcludes);
+  forkGit("switch", "main");
+  assert.equal(forkGit("rev-parse", "main"), reflogBase);
+  assert.equal(forkGit("stash", "list", "--format=%H"), existingStashId);
+  // A conflicting pop keeps the entry and creates no merge operation to continue.
+  forkGit("switch", "-c", "stash-conflict-check");
+  const stashConflictPath = join(forkPractice, "stash-plan.md");
+  writeFileSync(stashConflictPath, "Plan: initial.\n");
+  forkGit("add", "stash-plan.md");
+  forkGit("commit", "-m", "Start a stash conflict fixture");
+  writeFileSync(stashConflictPath, "Plan: saved draft.\n");
+  forkGit("stash", "push", "-m", "Saved conflicting draft");
+  const conflictingStashId = forkGit("rev-parse", "stash@{0}");
+  writeFileSync(stashConflictPath, "Plan: committed update.\n");
+  forkGit("add", "stash-plan.md");
+  forkGit("commit", "-m", "Update the stash conflict fixture");
+  assert.throws(() => forkGit("stash", "pop"), error => error.status === 1 && /CONFLICT.*stash-plan\.md/.test(error.stdout));
+  assert.equal(forkGit("rev-parse", "stash@{0}"), conflictingStashId);
+  assert.equal(forkGit("diff", "--name-only", "--diff-filter=U"), "stash-plan.md");
+  assert.throws(() => forkGit("rev-parse", "--verify", "MERGE_HEAD"), error => error.status !== 0);
+  writeFileSync(stashConflictPath, "Plan: committed update and saved draft.\n");
+  forkGit("add", "stash-plan.md");
+  forkGit("commit", "-m", "Resolve the stash conflict fixture");
+  forkGit("stash", "drop", "stash@{0}");
+  assert.equal(forkGit("stash", "list", "--format=%H"), existingStashId);
+  forkGit("switch", "main");
+  assert.equal(forkGit("status", "--porcelain"), "");
+  assert.equal(forkGit("show", "stash-practice:checklist.md"), setupChecklist.trim());
+  assert.equal(forkGit("show", "stash-practice:draft-agenda.md"), agendaDraft.trim());
+  assert.equal(forkGit("show", "stash-practice:guest-note.md"), guestDraft.trim());
 
   // Confirm both supported format names and full identifier lengths independently.
   for (const format of ["sha1", "sha256"]) {

@@ -2,7 +2,13 @@
 
 - Publish one rebuilt lesson at a time, after the user approves the preceding lesson.
 - Repository, Status, Staging, Commit, Git log, Different Hashes, Git Plumbing, cat-file, Trees and Blobs, Storing Data, and Config are implemented so far.
-- Branching, Git Merge, Rebase, Reset, Git Remote, GitHub, Gitignore, Fork, Git Reflog, Conflicts, and Squashing are also implemented; Git Stash is next and requires confirmation.
+- Branching, Git Merge, Rebase, Reset, Git Remote, GitHub, Gitignore, Fork, Git Reflog, Conflicts, Squashing, and Git Stash are also implemented; Revert is next and requires confirmation.
+- The Git Stash source is `references/git/Git/Git Stash 3be74eaee48c8069aa4cd49c07669208.html` and its pop, stack ordering, multiple stashes, and apply/drop child exports.
+- Git Stash covers named saves, inclusion scope, explicit selectors, apply/pop/drop, saved staging state, and retaining an entry after conflicts.
+- The exercise creates stash-practice from squash-practice in fork-practice and saves two independent drafts.
+- The older setup entry restores a projector reminder and draft-agenda.md; it is committed before its verified stash entry is dropped.
+- The newest guest entry is popped with --index and committed as guest-note.md; any pre-existing stashes are preserved.
+- The exercise returns to unchanged main; stash-practice retains two new commits beyond the squashed checklist.
 - The Squashing source is `references/git/Git/Squashing 3be74eaee48c8094884bcb7de42de97e.html`, its How to Squash child export, and its before/after diagram.
 - Squashing covers the interactive todo list, oldest-first order, pick and squash actions, the combined message, and content verification.
 - The exercise creates squash-practice from main in fork-practice and records three incremental checklist.md commits.

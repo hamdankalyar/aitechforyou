@@ -22,6 +22,7 @@ import { gitForkingSections } from "./git-forking-article";
 import { gitReflogSections } from "./git-reflog-article";
 import { gitConflictsSections } from "./git-conflicts-article";
 import { gitSquashingSections } from "./git-squashing-article";
+import { gitStashingSections } from "./git-stashing-article";
 
 function reviewSummary(sections: ArticleSection[]) {
   const blocks = sections.flatMap(section => section.blocks ?? []);
@@ -553,4 +554,25 @@ export const gitCourseArticles: Article[] = [{
     { title: "Git · Revision selection", url: "https://git-scm.com/docs/gitrevisions" },
     { title: "Git · Editor selection", url: "https://git-scm.com/docs/git-var" },
   ],
+}, {
+  slug: "git-stash",
+  title: "Git Stash",
+  excerpt: "Save named drafts, restore a chosen stash, and distinguish apply, pop, and drop without losing unfinished work.",
+  topic: "Git",
+  date: "Dec 15, 2026",
+  readTime: "7 min read",
+  accent: "coral",
+  number: "23",
+  series: {
+    title: gitCourseTitle,
+    order: 23,
+    hideSectionNumbers: true,
+    practiceTime: reviewSummary(gitStashingSections),
+    nextTitle: "Revert",
+    nextDescription: "Undo a recorded change with a new commit that preserves the existing history.",
+    exercise: { id: "try-it-yourself", label: "Restore the chosen draft" },
+    illustration: { line: "push · apply · pop", value: "stash", notes: ["Set a draft aside.", "Return to it later."] },
+  },
+  sections: gitStashingSections,
+  sources: [{ title: "Git · Stash reference", url: "https://git-scm.com/docs/git-stash" }],
 }];
