@@ -21,6 +21,7 @@ import { gitGitignoreSections } from "./git-gitignore-article";
 import { gitForkingSections } from "./git-forking-article";
 import { gitReflogSections } from "./git-reflog-article";
 import { gitConflictsSections } from "./git-conflicts-article";
+import { gitSquashingSections } from "./git-squashing-article";
 
 function reviewSummary(sections: ArticleSection[]) {
   const blocks = sections.flatMap(section => section.blocks ?? []);
@@ -526,5 +527,30 @@ export const gitCourseArticles: Article[] = [{
     { title: "Git · Resolve replay conflicts", url: "https://git-scm.com/docs/git-rebase" },
     { title: "Git · Reuse recorded resolutions", url: "https://git-scm.com/docs/git-rerere" },
     { title: "Git · Resolution reuse configuration", url: "https://git-scm.com/docs/git-config#Documentation/git-config.txt-rerereautoUpdate" },
+  ],
+}, {
+  slug: "git-squashing",
+  title: "Squashing",
+  excerpt: "Combine three related commits with interactive rebase, write a clear message, and verify that the final contents stay unchanged.",
+  topic: "Git",
+  date: "Dec 15, 2026",
+  readTime: "5 min read",
+  accent: "coral",
+  number: "22",
+  series: {
+    title: gitCourseTitle,
+    order: 22,
+    hideSectionNumbers: true,
+    practiceTime: reviewSummary(gitSquashingSections),
+    nextTitle: "Git Stash",
+    nextDescription: "Set unfinished changes aside and return to them later.",
+    exercise: { id: "try-it-yourself", label: "Combine the three commits" },
+    illustration: { line: "pick · squash · squash", value: "combine", notes: ["One coherent commit.", "The same final contents."] },
+  },
+  sections: gitSquashingSections,
+  sources: [
+    { title: "Git · Interactive rebase", url: "https://git-scm.com/docs/git-rebase#_interactive_mode" },
+    { title: "Git · Revision selection", url: "https://git-scm.com/docs/gitrevisions" },
+    { title: "Git · Editor selection", url: "https://git-scm.com/docs/git-var" },
   ],
 }];

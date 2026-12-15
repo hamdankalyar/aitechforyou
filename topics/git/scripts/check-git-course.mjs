@@ -27,6 +27,7 @@ import { gitGitignoreSections } from "../content/git-gitignore-article.ts";
 import { gitForkingSections } from "../content/git-forking-article.ts";
 import { gitReflogSections } from "../content/git-reflog-article.ts";
 import { gitConflictsSections } from "../content/git-conflicts-article.ts";
+import { gitSquashingSections } from "../content/git-squashing-article.ts";
 import { gitCourseGroups } from "../content/git-course.ts";
 import { gitCourseRedirects } from "../content/git-course-redirects.ts";
 import ts from "typescript";
@@ -53,6 +54,7 @@ const lessonContent = [
   { slug: "git-fork", title: "Fork", sections: gitForkingSections },
   { slug: "git-reflog", title: "Git Reflog", sections: gitReflogSections },
   { slug: "git-conflicts", title: "Conflicts", sections: gitConflictsSections },
+  { slug: "git-squashing", title: "Squashing", sections: gitSquashingSections },
 ];
 for (const { sections } of lessonContent) {
   const ids = sections.map(section => section.id);
@@ -953,6 +955,68 @@ try {
   assert.equal(forkGit("rev-parse", "add-fork-note"), forkFeature);
   assert.equal(forkGit("status", "--porcelain"), "");
   assert.equal(existsSync(meetingPath), false);
+
+  // Exercise the actual interactive squash using temporary noninteractive editors.
+  forkGit("switch", "-c", "squash-practice");
+  const checklistVersions = [
+    "# Session checklist\n",
+    "# Session checklist\n- Prepare a demo.\n",
+    "# Session checklist\n- Prepare a demo.\n- Leave time for questions.\n",
+  ];
+  const checklistMessages = ["Start a session checklist", "Add the demo reminder", "Add the questions reminder"];
+  const checklistCommitIds = [];
+  for (let index = 0; index < checklistVersions.length; index++) {
+    writeFileSync(join(forkPractice, "checklist.md"), checklistVersions[index]);
+    forkGit("add", "checklist.md");
+    forkGit("commit", "-m", checklistMessages[index]);
+    checklistCommitIds.push(forkGit("rev-parse", "HEAD"));
+  }
+  assert.equal(forkGit("status", "--porcelain"), "");
+  assert.equal(forkGit("rev-parse", "HEAD~3"), reflogBase);
+  assert.equal(forkGit("rev-list", "--count", "main..HEAD"), "3");
+  assert.equal(forkGit("log", "--format=%s", "-3"), [...checklistMessages].reverse().join("\n"));
+  const checklistBefore = forkGit("rev-parse", "HEAD");
+  const checklistTreeBefore = forkGit("rev-parse", "HEAD^{tree}");
+  const squashSequenceEditor = join(practice, "squash-sequence-editor.cjs");
+  const squashMessageEditor = join(practice, "squash-message-editor.cjs");
+  const squashTodoRecord = join(practice, "squash-todo-record.txt");
+  writeFileSync(squashSequenceEditor, [
+    'const assert = require("node:assert/strict");',
+    'const fs = require("node:fs");',
+    'const todoPath = process.argv[2];',
+    'const rows = fs.readFileSync(todoPath, "utf8").split(/\\r?\\n/);',
+    'const entries = rows.filter(row => row.startsWith("pick "));',
+    `assert.deepEqual(entries.map(row => row.replace(/^pick [0-9a-f]+ (?:# )?/, "")), ${JSON.stringify(checklistMessages)});`,
+    'let seen = 0;',
+    'const edited = rows.map(row => row.startsWith("pick ") && seen++ > 0 ? row.replace(/^pick /, "squash ") : row).join("\\n");',
+    `fs.writeFileSync(${JSON.stringify(squashTodoRecord)}, edited);`,
+    'fs.writeFileSync(todoPath, edited);',
+  ].join("\n"));
+  writeFileSync(squashMessageEditor, 'require("node:fs").writeFileSync(process.argv[2], "Prepare the session checklist\\n");\n');
+  const quoteGitEditorPath = path => "'" + path.replaceAll("\\", "/").replaceAll("'", "'\\''") + "'";
+  const squashEditorEnv = {
+    ...configEnv,
+    GIT_SEQUENCE_EDITOR: `${quoteGitEditorPath(process.execPath)} ${quoteGitEditorPath(squashSequenceEditor)}`,
+    GIT_EDITOR: `${quoteGitEditorPath(process.execPath)} ${quoteGitEditorPath(squashMessageEditor)}`,
+  };
+  execFileSync("git", ["rebase", "-i", "HEAD~3"], { cwd: forkPractice, encoding: "utf8", env: squashEditorEnv, stdio: "pipe" });
+  const recordedSquashActions = readFileSync(squashTodoRecord, "utf8").split("\n").filter(row => /^(pick|squash) /.test(row)).map(row => row.split(" ")[0]);
+  assert.deepEqual(recordedSquashActions, ["pick", "squash", "squash"]);
+  assert.equal(forkGit("branch", "--show-current"), "squash-practice");
+  assert.equal(forkGit("log", "-1", "--format=%s"), "Prepare the session checklist");
+  assert.equal(forkGit("rev-list", "--count", "main..HEAD"), "1");
+  assert.equal(forkGit("rev-parse", "HEAD^"), reflogBase);
+  assert.equal(forkGit("rev-parse", "HEAD^{tree}"), checklistTreeBefore);
+  assert.equal(forkGit("diff", checklistBefore, "HEAD"), "", "Squashing must retain the final tracked contents");
+  assert.ok(!checklistCommitIds.includes(forkGit("rev-parse", "HEAD")));
+  assert.equal(readFileSync(join(forkPractice, "checklist.md"), "utf8"), checklistVersions[2]);
+  assert.equal(forkGit("status", "--porcelain"), "");
+  forkGit("switch", "main");
+  assert.equal(forkGit("rev-parse", "main"), reflogBase);
+  assert.equal(existsSync(join(forkPractice, "checklist.md")), false);
+  assert.equal(forkGit("show", "squash-practice:checklist.md"), checklistVersions[2].trim());
+  assert.equal(forkGit("show", "conflict-merge:meeting.md"), meetingResolved.trim());
+  assert.equal(forkGit("show", "conflict-replay:meeting.md"), meetingResolved.trim());
 
   // Confirm both supported format names and full identifier lengths independently.
   for (const format of ["sha1", "sha256"]) {

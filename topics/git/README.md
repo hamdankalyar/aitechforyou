@@ -2,7 +2,13 @@
 
 - Publish one rebuilt lesson at a time, after the user approves the preceding lesson.
 - Repository, Status, Staging, Commit, Git log, Different Hashes, Git Plumbing, cat-file, Trees and Blobs, Storing Data, and Config are implemented so far.
-- Branching, Git Merge, Rebase, Reset, Git Remote, GitHub, Gitignore, Fork, Git Reflog, and Conflicts are also implemented; Squashing is next and requires confirmation.
+- Branching, Git Merge, Rebase, Reset, Git Remote, GitHub, Gitignore, Fork, Git Reflog, Conflicts, and Squashing are also implemented; Git Stash is next and requires confirmation.
+- The Squashing source is `references/git/Git/Squashing 3be74eaee48c8094884bcb7de42de97e.html`, its How to Squash child export, and its before/after diagram.
+- Squashing covers the interactive todo list, oldest-first order, pick and squash actions, the combined message, and content verification.
+- The exercise creates squash-practice from main in fork-practice and records three incremental checklist.md commits.
+- Interactive rebase combines those commits into Prepare the session checklist with the same final tree and one commit beyond main.
+- The exercise returns to unchanged main; squash-practice retains the combined checklist commit and previous exercise branches remain intact.
+- Offline checks drive Git's actual todo and message editors with temporary helper scripts rather than opening interactive windows.
 - The Conflicts source is `references/git/Git/Conflicts 3bd74eaee48c8023ba62f1c160c0a1e6.html` and its checkout, rebase, side-selection, detached HEAD, and rerere child exports.
 - Conflicts focuses on resolving files, staging decisions, operation controls, rebase side labels, equivalent patches, and reviewing reused resolutions.
 - The exercise starts on main in fork-practice and creates competing meeting.md edits on conflict-base and conflict-topic.
