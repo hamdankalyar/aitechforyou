@@ -2,7 +2,12 @@
 
 - Publish one rebuilt lesson at a time, after the user approves the preceding lesson.
 - Repository, Status, Staging, Commit, Git log, Different Hashes, Git Plumbing, cat-file, Trees and Blobs, Storing Data, and Config are implemented so far.
-- Branching, Git Merge, Rebase, Reset, Git Remote, GitHub, Gitignore, Fork, Git Reflog, Conflicts, Squashing, and Git Stash are also implemented; Revert is next and requires confirmation.
+- Branching, Git Merge, Rebase, Reset, Git Remote, GitHub, Gitignore, Fork, Git Reflog, Conflicts, Squashing, Git Stash, and Revert are also implemented; git cherry-pick is next and requires confirmation.
+- The Revert source is `references/git/Git/Revert 3be74eaee48c80589336cd87b6274dd8.html` and its git diff child export.
+- Revert covers inverse commits, preserving subsequent independent work, diff endpoints, and operation-specific conflict controls without reteaching reset modes.
+- The exercise creates revert-practice from stash-practice in fork-practice, removes the projector reminder, and then records a guest arrival reminder.
+- Reverting the removal restores the checklist while retaining the guest update and both original commits in history.
+- The exercise returns to unchanged main; revert-practice retains three new commits beyond stash-practice and earlier stash entries remain untouched.
 - The Git Stash source is `references/git/Git/Git Stash 3be74eaee48c8069aa4cd49c07669208.html` and its pop, stack ordering, multiple stashes, and apply/drop child exports.
 - Git Stash covers named saves, inclusion scope, explicit selectors, apply/pop/drop, saved staging state, and retaining an entry after conflicts.
 - The exercise creates stash-practice from squash-practice in fork-practice and saves two independent drafts.

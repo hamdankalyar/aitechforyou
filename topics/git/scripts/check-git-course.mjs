@@ -29,6 +29,7 @@ import { gitReflogSections } from "../content/git-reflog-article.ts";
 import { gitConflictsSections } from "../content/git-conflicts-article.ts";
 import { gitSquashingSections } from "../content/git-squashing-article.ts";
 import { gitStashingSections } from "../content/git-stashing-article.ts";
+import { gitRevertSections } from "../content/git-revert-article.ts";
 import { gitCourseGroups } from "../content/git-course.ts";
 import { gitCourseRedirects } from "../content/git-course-redirects.ts";
 import ts from "typescript";
@@ -57,6 +58,7 @@ const lessonContent = [
   { slug: "git-conflicts", title: "Conflicts", sections: gitConflictsSections },
   { slug: "git-squashing", title: "Squashing", sections: gitSquashingSections },
   { slug: "git-stash", title: "Git Stash", sections: gitStashingSections },
+  { slug: "git-revert", title: "Revert", sections: gitRevertSections },
 ];
 for (const { sections } of lessonContent) {
   const ids = sections.map(section => section.id);
@@ -1113,6 +1115,76 @@ try {
   assert.equal(forkGit("show", "stash-practice:checklist.md"), setupChecklist.trim());
   assert.equal(forkGit("show", "stash-practice:draft-agenda.md"), agendaDraft.trim());
   assert.equal(forkGit("show", "stash-practice:guest-note.md"), guestDraft.trim());
+
+  // Reverse an earlier edit while retaining a subsequent independent change.
+  const revertStart = forkGit("rev-parse", "stash-practice");
+  forkGit("switch", "-c", "revert-practice", "stash-practice");
+  writeFileSync(join(forkPractice, "checklist.md"), checklistVersions[2]);
+  assert.match(forkGit("diff", "--", "checklist.md"), /^-- Check the projector\.$/m);
+  forkGit("add", "checklist.md");
+  assert.equal(forkGit("diff", "--", "checklist.md"), "");
+  assert.match(forkGit("diff", "--cached", "--", "checklist.md"), /^-- Check the projector\.$/m);
+  forkGit("commit", "-m", "Remove the projector reminder");
+  const removalCommit = forkGit("rev-parse", "HEAD");
+  const arrivalNote = guestDraft + "Confirm the guest's arrival time.\n";
+  writeFileSync(join(forkPractice, "guest-note.md"), arrivalNote);
+  forkGit("add", "guest-note.md");
+  forkGit("commit", "-m", "Add the guest arrival reminder");
+  const arrivalCommit = forkGit("rev-parse", "HEAD");
+  assert.equal(forkGit("log", "--format=%s", "-2"), "Add the guest arrival reminder\nRemove the projector reminder");
+  assert.match(forkGit("diff", "HEAD~1"), /^\+Confirm the guest's arrival time\.$/m);
+  assert.match(forkGit("diff", `${removalCommit}^`, removalCommit, "--", "checklist.md"), /^-- Check the projector\.$/m);
+  // A single commit endpoint includes working changes, unlike two explicit commits.
+  writeFileSync(join(forkPractice, "guest-note.md"), arrivalNote + "Temporary unstaged comparison.\n");
+  assert.match(forkGit("diff", "HEAD~1"), /Temporary unstaged comparison/);
+  assert.doesNotMatch(forkGit("diff", "HEAD~1", "HEAD"), /Temporary unstaged comparison/);
+  writeFileSync(join(forkPractice, "guest-note.md"), arrivalNote);
+  assert.equal(forkGit("status", "--porcelain"), "");
+  forkGit("revert", "--no-edit", removalCommit);
+  const reversalCommit = forkGit("rev-parse", "HEAD");
+  assert.notEqual(reversalCommit, removalCommit);
+  assert.equal(forkGit("rev-parse", "HEAD^"), arrivalCommit);
+  assert.equal(forkGit("rev-parse", "HEAD~2"), removalCommit, "The reverted commit remains in ancestry");
+  assert.equal(forkGit("log", "--format=%s", "-3"), 'Revert "Remove the projector reminder"\nAdd the guest arrival reminder\nRemove the projector reminder');
+  assert.equal(forkGit("rev-list", "--count", "stash-practice..HEAD"), "3");
+  assert.equal(readFileSync(join(forkPractice, "checklist.md"), "utf8"), setupChecklist);
+  assert.equal(readFileSync(join(forkPractice, "guest-note.md"), "utf8"), arrivalNote);
+  assert.match(forkGit("diff", "HEAD~1", "HEAD", "--", "checklist.md"), /^\+- Check the projector\.$/m);
+  assert.equal(forkGit("diff", "stash-practice", "HEAD", "--", "checklist.md"), "");
+  assert.equal(forkGit("diff", "--name-only", "stash-practice", "HEAD"), "guest-note.md");
+  assert.match(forkGit("diff", "stash-practice", "HEAD"), /Confirm the guest's arrival time/);
+  assert.equal(forkGit("status", "--porcelain"), "");
+  forkGit("switch", "main");
+  assert.equal(forkGit("rev-parse", "main"), reflogBase);
+  assert.equal(forkGit("rev-parse", "stash-practice"), revertStart);
+  assert.equal(forkGit("stash", "list", "--format=%H"), existingStashId);
+  // Revert conflicts use their own abort and continue controls.
+  forkGit("switch", "-c", "revert-conflict-check");
+  const revertConflictPath = join(forkPractice, "revert-setting.md");
+  for (const setting of ["first", "second", "third"]) {
+    writeFileSync(revertConflictPath, `Mode: ${setting}.\n`);
+    forkGit("add", "revert-setting.md");
+    forkGit("commit", "-m", `Set the ${setting} practice mode`);
+  }
+  const revertConflictTip = forkGit("rev-parse", "HEAD");
+  const revertConflictTarget = forkGit("rev-parse", "HEAD~1");
+  const expectRevertConflict = () => assert.throws(() => forkGit("revert", "--no-edit", revertConflictTarget), error => error.status !== 0 && /CONFLICT.*revert-setting\.md/.test(error.stdout));
+  expectRevertConflict();
+  assert.equal(forkGit("rev-parse", "REVERT_HEAD"), revertConflictTarget);
+  assert.equal(forkGit("rev-parse", "HEAD"), revertConflictTip);
+  forkGit("revert", "--abort");
+  assert.equal(forkGit("rev-parse", "HEAD"), revertConflictTip);
+  assert.equal(readFileSync(revertConflictPath, "utf8"), "Mode: third.\n");
+  assert.equal(forkGit("status", "--porcelain"), "");
+  expectRevertConflict();
+  writeFileSync(revertConflictPath, "Mode: first with a later adjustment.\n");
+  forkGit("add", "revert-setting.md");
+  forkGit("-c", "core.editor=true", "revert", "--continue");
+  assert.equal(forkGit("rev-parse", "HEAD^"), revertConflictTip);
+  assert.equal(forkGit("show", "HEAD:revert-setting.md"), "Mode: first with a later adjustment.");
+  assert.throws(() => forkGit("rev-parse", "--verify", "REVERT_HEAD"), error => error.status !== 0);
+  forkGit("switch", "main");
+  assert.equal(forkGit("status", "--porcelain"), "");
 
   // Confirm both supported format names and full identifier lengths independently.
   for (const format of ["sha1", "sha256"]) {

@@ -23,6 +23,7 @@ import { gitReflogSections } from "./git-reflog-article";
 import { gitConflictsSections } from "./git-conflicts-article";
 import { gitSquashingSections } from "./git-squashing-article";
 import { gitStashingSections } from "./git-stashing-article";
+import { gitRevertSections } from "./git-revert-article";
 
 function reviewSummary(sections: ArticleSection[]) {
   const blocks = sections.flatMap(section => section.blocks ?? []);
@@ -575,4 +576,28 @@ export const gitCourseArticles: Article[] = [{
   },
   sections: gitStashingSections,
   sources: [{ title: "Git · Stash reference", url: "https://git-scm.com/docs/git-stash" }],
+}, {
+  slug: "git-revert",
+  title: "Revert",
+  excerpt: "Reverse an earlier change with a new commit, preserve later independent work, and verify the result with precise diff comparisons.",
+  topic: "Git",
+  date: "Dec 15, 2026",
+  readTime: "6 min read",
+  accent: "coral",
+  number: "24",
+  series: {
+    title: gitCourseTitle,
+    order: 24,
+    hideSectionNumbers: true,
+    practiceTime: reviewSummary(gitRevertSections),
+    nextTitle: "git cherry-pick",
+    nextDescription: "Apply a selected commit's change to another branch.",
+    exercise: { id: "try-it-yourself", label: "Reverse the selected change" },
+    illustration: { line: "git revert TARGET_COMMIT", value: "undo", notes: ["Reverse the change.", "Keep the history."] },
+  },
+  sections: gitRevertSections,
+  sources: [
+    { title: "Git · Revert reference", url: "https://git-scm.com/docs/git-revert" },
+    { title: "Git · Compare selected states", url: "https://git-scm.com/docs/git-diff" },
+  ],
 }];
