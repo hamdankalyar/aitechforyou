@@ -59,6 +59,7 @@ import { electronProcessModelSections } from "@/topics/electron/content/electron
 import { electronSmallestAppSections } from "@/topics/electron/content/electron-smallest-app-article";
 import { electronForgeFirstAppSections } from "@/topics/electron/content/electron-forge-first-app-article";
 import { electronFileDialogsSections } from "@/topics/electron/content/electron-file-dialogs-article";
+import { electronMainToRendererSections } from "@/topics/electron/content/electron-main-to-renderer-article";
 import { pythonArticles } from "@/topics/python/content/python-articles";
 
 export type ArticleBlock =
@@ -1526,6 +1527,33 @@ export const articles: Article[] = [
       { title: "Steve Kinney · Electron, v3 (Frontend Masters)", url: "https://frontendmasters.com/courses/electron-v3/" },
       { title: "Electron · dialog", url: "https://www.electronjs.org/docs/latest/api/dialog" },
       { title: "Node.js · fsPromises.readFile", url: "https://nodejs.org/api/fs.html#fspromisesreadfilepath-options" },
+    ],
+  },
+  {
+    slug: "electron-main-to-renderer",
+    title: "Sending messages from main to renderer",
+    excerpt: "Send file contents to a specific window, receive them in preload, and display the Markdown source and HTML preview.",
+    topic: "Electron",
+    category: "Processes",
+    date: "Dec 17, 2026",
+    readTime: "8 min read",
+    accent: "blue",
+    number: "73",
+    series: {
+      title: "Electron, made visible",
+      order: 6,
+      practiceTime: "5 flashcards · 7 quiz questions",
+      nextTitle: "More Electron lectures",
+      nextDescription: "More lectures are in preparation.",
+      exercise: { id: "lecture-quiz", label: "Take the lecture quiz" },
+      illustration: { line: "webContents.send()", value: "file-opened", notes: ["Send to a window.", "Receive in preload."] },
+    },
+    sections: electronMainToRendererSections,
+    sources: [
+      { title: "Steve Kinney · Electron, v3 (Frontend Masters)", url: "https://frontendmasters.com/courses/electron-v3/" },
+      { title: "Electron · Inter-process communication", url: "https://www.electronjs.org/docs/latest/tutorial/ipc" },
+      { title: "Electron · ipcRenderer", url: "https://www.electronjs.org/docs/latest/api/ipc-renderer" },
+      { title: "Electron · Process sandboxing", url: "https://www.electronjs.org/docs/latest/tutorial/sandbox" },
     ],
   },
   ...pythonArticles,

@@ -7,10 +7,11 @@ import { electronProcessModelSections } from "../content/electron-process-model-
 import { appLifecycleCode, electronSmallestAppSections } from "../content/electron-smallest-app-article.ts";
 import { electronForgeFirstAppSections } from "../content/electron-forge-first-app-article.ts";
 import { electronFileDialogsSections } from "../content/electron-file-dialogs-article.ts";
+import { electronMainToRendererSections } from "../content/electron-main-to-renderer-article.ts";
 import { lifecycle, platforms } from "../content/electron-lifecycle-lab.ts";
 import { startupSteps } from "../content/electron-startup-lab.ts";
 
-const lectures = { "electron-introduction": electronIntroductionSections, "electron-process-model": electronProcessModelSections, "electron-smallest-app": electronSmallestAppSections, "electron-forge-first-app": electronForgeFirstAppSections, "electron-file-dialogs": electronFileDialogsSections };
+const lectures = { "electron-introduction": electronIntroductionSections, "electron-process-model": electronProcessModelSections, "electron-smallest-app": electronSmallestAppSections, "electron-forge-first-app": electronForgeFirstAppSections, "electron-file-dialogs": electronFileDialogsSections, "electron-main-to-renderer": electronMainToRendererSections };
 const registry = readFileSync(new URL("../../../lib/articles.ts", import.meta.url), "utf8").replaceAll("\r\n", "\n");
 const boldStart = /^\*\*[^*]+\*\*/;
 
@@ -145,6 +146,8 @@ if (base) {
       if (lectures[path.split("/").pop()].some(section => section.id === "flashcards")) assert.match(html, /aria-haspopup="dialog"[^>]*>Flashcards/);
       if (path === "/articles/electron-forge-first-app") assert.match(html, /class="series-nav-card series-next" href="\/articles\/electron-file-dialogs"/);
       if (path === "/articles/electron-file-dialogs") assert.match(html, /class="series-nav-card series-previous" href="\/articles\/electron-forge-first-app"/);
+      if (path === "/articles/electron-file-dialogs") assert.match(html, /class="series-nav-card series-next" href="\/articles\/electron-main-to-renderer"/);
+      if (path === "/articles/electron-main-to-renderer") assert.match(html, /class="series-nav-card series-previous" href="\/articles\/electron-file-dialogs"/);
     }
   }
 }
